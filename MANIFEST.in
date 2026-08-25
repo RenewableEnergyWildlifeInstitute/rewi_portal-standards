@@ -1,0 +1,2 @@
+include README.md
+recursive-include ckanext/rewi_schemas/schemas *.json *.yaml *.yml
