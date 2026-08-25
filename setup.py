@@ -8,9 +8,8 @@ setup(
     description="Metadata schemas for the REWI Research Database",
     long_description="""
     ckanext-scheming dataset schemas for the REWI Research Database CKAN
-    instance. This package ships schema definitions only -- it registers no
-    CKAN plugin of its own. The schemas are consumed by scheming_datasets,
-    which is pointed at them via the scheming.dataset_schemas config option.
+    instance, plus a small plugin that lets resources pick an approved
+    Frictionless Table Schema from a dropdown instead of uploading their own.
     """,
     classifiers=[],
     keywords='ckan scheming rewi',
@@ -21,7 +20,13 @@ setup(
     packages=find_packages(exclude=['tests']),
     namespace_packages=['ckanext'],
     include_package_data=True,
-    package_data={'ckanext.rewi_schemas': ['schemas/*.json']},
+    package_data={
+        'ckanext.rewi_schemas': ['schemas/*.json', 'validation_templates/*.json'],
+    },
     zip_safe=False,
     install_requires=[],
+    entry_points="""
+    [ckan.plugins]
+    rewi_schemas=ckanext.rewi_schemas.plugin:RewiSchemasPlugin
+    """,
 )

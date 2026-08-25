@@ -104,9 +104,20 @@
       "preset": "resource_format_autocomplete"
     },
     {
+      "field_name": "validation_template",
+      "label": "Validation template",
+      "form_snippet": "select.html",
+      "display_snippet": "select.html",
+      "choices_helper": "rewi_validation_template_choices",
+      "validators": "ignore_missing unicode_safe scheming_choices",
+      "help_text": "Table Schema this file is checked against. Leave blank to skip validation."
+    },
+    {
       "field_name": "schema",
       "label": "Schema",
-      "preset": "resource_schema"
+      "preset": "resource_schema",
+      "form_snippet": "hidden.html",
+      "help_text": "Resolved from the validation template above; not edited directly."
     },
     {
       "field_name": "validation_options",
