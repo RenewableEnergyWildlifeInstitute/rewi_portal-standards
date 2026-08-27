@@ -26,7 +26,7 @@
       "field_name": "tag_string",
       "label": "Tags",
       "preset": "tag_string_autocomplete",
-      "form_placeholder": "eg. economy, mental health, government"
+      "form_placeholder": "eg. Solar, Pollinators, Vegetation, etc."
     },
     {
       "field_name": "license_id",
@@ -55,13 +55,13 @@
     {
       "field_name": "author",
       "label": "Author",
-      "form_placeholder": "Joe Bloggs",
+      "form_placeholder": "Jane M. Doe",
       "display_property": "dc:creator"
     },
     {
       "field_name": "author_email",
       "label": "Author Email",
-      "form_placeholder": "joe@example.com",
+      "form_placeholder": "jane.m.doe@example.com",
       "display_property": "dc:creator",
       "display_snippet": "email.html",
       "display_email_name_field": "author"
@@ -90,7 +90,7 @@
     {
       "field_name": "name",
       "label": "Name",
-      "form_placeholder": "eg. January 2011 Gold Prices"
+      "form_placeholder": "eg. Pollinator Biodiversity Surveys"
     },
     {
       "field_name": "description",

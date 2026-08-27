@@ -3,8 +3,8 @@
 
 Resources choose an approved Frictionless Table Schema by name rather than
 uploading their own. The chosen template is resolved to its JSON descriptor and
-written into the resource's ``schema`` field, because that is the field
-ckanext-validation actually reads -- it skips any resource whose ``schema`` is
+written into the resource's ``schema`` field, that is the field
+ckanext-validation actually reads -- it skips validating any resource whose ``schema`` is
 empty, in both sync and async mode.
 """
 import json
@@ -66,10 +66,10 @@ def rewi_validation_template_choices(field):
     """Choices for the resource-form dropdown.
 
     Read from disk per call rather than cached at startup, so adding a template
-    means dropping a file in validation_templates/ -- no schema edit.
+    means dropping a file in validation_templates/.
     """
     return [
-        {'value': key, 'label': descriptor.get('title', key)}
+        {'value': key, 'label': descriptor.get('title', key)} #Display in form based on title attr
         for key, descriptor in load_templates().items()
     ]
 
