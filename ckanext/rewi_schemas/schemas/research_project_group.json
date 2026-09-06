@@ -27,6 +27,7 @@
     {
       "field_name": "project_status",
       "label": "Status",
+      "preset": "select",
       "output_validators": "ignore_missing",
       "help_text": "Where the project sits in its lifecycle.",
       "choices": [
