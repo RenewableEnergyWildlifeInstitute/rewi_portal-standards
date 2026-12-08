@@ -47,13 +47,27 @@ target list. It does not mean the sighting was off-protocol (that is what
 interval, in seconds after `eventStart`, in which the animal was first detected. Fill
 both or neither; they are required for `timedRemovalSurvey` protocols.
 
-## Searched area
+## Search effort
 
-- `proportionSearched` (0 to 1) is the share of the designed unit actually covered: area
-  for plots, length for transects, the circle for points. Use 1 for a complete survey.
-  When it is below 1, give an `areaReductionReason`.
+Every survey records how much searching was done, so detections can be turned into rates
+and zero-detection surveys still count. Effort has three parts, all in `surveys`:
+
+| Part | Fields | If left blank |
+| --- | --- | --- |
+| Time | `searchDuration_min`: active search minutes, without travel, breaks or handling animals | `eventEnd` minus `eventStart` |
+| People | `observerCount`: everyone searching, including people without an observer code | 1 plus the number of `secondaryObserverIDs` codes |
+| Coverage | `proportionSearched` (0 to 1) of the location's design (`designArea_m2`, `length_m` or `radius_m`), or `searchedArea_m2` for `variableAreaPlot` | required (rule D14) |
+
+- `proportionSearched` is the share of the designed unit actually covered: area for plots,
+  length for transects, the circle for points. Use 1 for a complete survey. When it is
+  below 1, give an `areaReductionReason`.
 - For `variableAreaPlot` protocols, leave `proportionSearched` blank and give
   `searchedArea_m2` instead.
+- `searchDuration_min` must be greater than zero and no longer than the survey's span;
+  `observerCount` must be at least the number of observer codes (rule R15).
+
+From these, a portal can compute person-minutes (time × people) and area or length
+searched (coverage × design) for each survey.
 
 ## Geometry fields by area type
 

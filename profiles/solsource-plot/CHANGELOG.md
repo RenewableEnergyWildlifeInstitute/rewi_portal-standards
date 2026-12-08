@@ -7,3 +7,6 @@
   `survey_covariates`, `observations`, `opportunistic_observations`; the
   `location_geometries` GeoJSON resource; plot vocabularies; `plot-rules.yaml`.
 - Searched area is recorded with `proportionSearched` (review Q1); D15 is removed.
+- `surveys` gains the search-effort fields `searchDuration_min` (active minutes, greater
+  than zero) and `observerCount`; rule R15 keeps them consistent with the survey times and
+  observer codes. The user guide's "Search effort" section defines a survey's effort.

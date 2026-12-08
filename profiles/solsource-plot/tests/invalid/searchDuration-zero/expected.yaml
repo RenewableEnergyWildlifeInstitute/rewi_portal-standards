@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "surveys"
+field: "searchDuration_min"
+note: "exclusiveMinimum"
