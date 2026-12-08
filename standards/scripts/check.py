@@ -1,0 +1,400 @@
+"""Every check from build plan 9.2, offline. Exit status 1 on any failure.
+
+    python scripts/check.py
+
+1. JSON parses; profiles and definitions are valid draft-07; table schemas
+   validate against the Data Package v2 Table Schema profile (vendored) and
+   frictionless.
+2. Generated files equal a fresh build.
+3. Lint: no if/then/else/dependencies/not in profiles or definitions;
+   ``contains`` only to require a named resource; nothing beside a ``$ref``;
+   no native ``exclusiveMinimum`` in table schemas; self-references use
+   ``"resource": ""``; the bundled copies equal their sources.
+4. Every ``$ref`` and schema URL resolves to a file in this repository.
+5. Vocabulary CSVs have the required columns and no duplicate values; no value
+   of the last release has gone (once a release exists).
+6. Examples and tests/valid pass frictionless (with the REWI checks) and the
+   profile.
+7. Each tests/invalid package fails with the error in its expected.yaml.
+8. Examples and tests: emails only at example.org; no eiaPlantCode other than
+   the reserved fictional 999999.
+9. Released version folders are unchanged (once a release exists).
+Also: the canonical profile (resolved from this repository) and the bundled
+profile (no REWI URL resolvable) report the same issues for every package.
+
+The network is refused for the whole run.
+"""
+import csv
+import glob
+import json
+import os
+import re
+import socket
+import sys
+
+import jsonschema
+import yaml
+
+import build_all
+import build_profiles
+import checks as rewi_checks
+import paths
+
+FAILURES = []
+
+
+def fail(message):
+    FAILURES.append(message)
+    print('FAIL ' + message)
+
+
+def rel(path):
+    return os.path.relpath(path, paths.ROOT)
+
+
+def _refuse_network(*args, **kwargs):
+    raise OSError('check.py runs offline; refused a network connection')
+
+
+# -- inventory ----------------------------------------------------------------
+
+def table_schemas():
+    return sorted(glob.glob(os.path.join(paths.CORE, 'table-schemas', '*.json')) +
+                  glob.glob(os.path.join(paths.PLOT, 'table-schemas', '*.json')))
+
+
+def profiles_and_definitions():
+    return [paths.CORE_DEFINITIONS, paths.PLOT_DEFINITIONS, paths.CORE_PROFILE,
+            paths.PLOT_PROFILE, paths.PLOT_BUNDLE]
+
+
+def packages(kind):
+    if kind == 'valid':
+        dirs = glob.glob(os.path.join(paths.PLOT, 'examples', '*')) + \
+            glob.glob(os.path.join(paths.PLOT, 'tests', 'valid', '*'))
+    else:
+        dirs = glob.glob(os.path.join(paths.PLOT, 'tests', 'invalid', '*'))
+    return sorted(d for d in dirs if os.path.isfile(os.path.join(d, 'datapackage.json')))
+
+
+def walk(node, path=()):
+    yield path, node
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield from walk(value, path + (key,))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from walk(value, path + (index,))
+
+
+# -- 1 ------------------------------------------------------------------------
+
+def check_parse_and_meta():
+    for path in sorted(glob.glob(os.path.join(paths.ROOT, '**', '*.json'), recursive=True)):
+        if '/build/' in path:
+            continue
+        try:
+            paths.load_json(path)
+        except ValueError as exc:
+            fail('{}: not JSON ({})'.format(rel(path), exc))
+    for path in profiles_and_definitions():
+        try:
+            jsonschema.Draft7Validator.check_schema(paths.load_json(path))
+        except jsonschema.SchemaError as exc:
+            fail('{}: not valid draft-07: {}'.format(rel(path), exc.message))
+    from frictionless import Schema
+    meta = jsonschema.Draft7Validator(
+        paths.load_json(os.path.join(paths.VENDOR_DP2, 'tableschema.json')))
+    for path in table_schemas():
+        doc = paths.load_json(path)
+        for err in meta.iter_errors(doc):
+            fail('{}: Table Schema v2: {}'.format(rel(path), err.message[:200]))
+        report = Schema.validate_descriptor(doc)
+        if not report.valid:
+            for err in report.flatten(['message']):
+                fail('{}: frictionless: {}'.format(rel(path), err[0]))
+        try:  # what ckanext-validation runs on a resource schema
+            import tableschema
+        except ImportError:
+            continue
+        try:
+            tableschema.validate(doc)
+        except Exception as exc:  # tableschema raises its own exceptions
+            fail('{}: tableschema: {}'.format(rel(path), exc))
+
+
+# -- 2 ------------------------------------------------------------------------
+
+def check_generated():
+    for path in build_all.stale(build_all.build()):
+        fail('stale generated file (run scripts/build_all.py): ' + path)
+
+
+# -- 3 ------------------------------------------------------------------------
+
+FORBIDDEN = {'if', 'then', 'else', 'dependencies', 'not'}
+SCHEMA_MAPS = {'properties', 'definitions', 'patternProperties'}
+
+
+def _schema_keys(path):
+    """True if the last key of ``path`` is a JSON Schema keyword, not a
+    property name inside ``properties``/``definitions``."""
+    return not (len(path) >= 2 and path[-2] in SCHEMA_MAPS)
+
+
+def check_lint():
+    for path in profiles_and_definitions():
+        doc = paths.load_json(path)
+        for where, node in walk(doc):
+            if not isinstance(node, dict):
+                continue
+            for key in node:
+                if key in FORBIDDEN and _schema_keys(where + (key,)):
+                    fail('{}: condition keyword "{}" at {}'.format(rel(path), key, '/'.join(map(str, where))))
+            if '$ref' in node and len(node) > 1:
+                fail('{}: keywords beside $ref at {}'.format(rel(path), '/'.join(map(str, where))))
+            if 'contains' in node and _schema_keys(where + ('contains',)):
+                inner = node['contains']
+                name = (inner.get('properties') or {}).get('name') or {}
+                if set(inner) != {'type', 'required', 'properties'} or set(name) != {'const'}:
+                    fail('{}: contains used for something other than a required resource at {}'.format(
+                        rel(path), '/'.join(map(str, where))))
+    for path in table_schemas():
+        doc = paths.load_json(path)
+        for field in doc.get('fields', []):
+            if 'exclusiveMinimum' in field.get('constraints', {}):
+                fail('{}: field {} uses native exclusiveMinimum; use "rewi:exclusiveMinimum"'.format(
+                    rel(path), field['name']))
+        for fk in doc.get('foreignKeys', []):
+            if 'resource' not in fk.get('reference', {}):
+                fail('{}: self-referencing foreign key must say "resource": ""'.format(rel(path)))
+    bundle = paths.load_json(paths.PLOT_BUNDLE)
+    sources = (paths.CORE_PROFILE, paths.CORE_DEFINITIONS, paths.PLOT_DEFINITIONS)
+    for key, source in zip(build_profiles.BUNDLE_KEYS, sources):
+        if bundle.get('definitions', {}).get(key) != paths.load_json(source):
+            fail('{}: embedded {} differs from {}'.format(rel(paths.PLOT_BUNDLE), key, rel(source)))
+
+
+# -- 4 ------------------------------------------------------------------------
+
+def check_urls():
+    def resolvable(url, where):
+        if paths.repo_path_for(url) is None:
+            fail('{}: {} does not resolve to a file in this repository'.format(where, url))
+            return
+        fragment = url.split('#', 1)[1] if '#' in url else ''
+        if fragment:
+            target = paths.load_json(paths.repo_path_for(url))
+            for part in fragment.strip('/').split('/'):
+                if not isinstance(target, dict) or part not in target:
+                    fail('{}: {} points at nothing'.format(where, url))
+                    return
+                target = target[part]
+
+    for path in profiles_and_definitions():
+        for where, node in walk(paths.load_json(path)):
+            if isinstance(node, dict) and isinstance(node.get('$ref'), str) \
+                    and node['$ref'].startswith('http'):
+                resolvable(node['$ref'], rel(path))
+            if where[-2:] == ('schema', 'const') and isinstance(node, str):
+                resolvable(node, rel(path))
+    for directory in packages('valid') + packages('invalid'):
+        doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
+        for res in doc.get('resources', []):
+            if isinstance(res.get('schema'), str):
+                resolvable(res['schema'], rel(directory))
+
+
+# -- 5 ------------------------------------------------------------------------
+
+VOCAB_COLUMNS = ['value', 'label', 'definition', 'status', 'addedInVersion', 'replacedBy', 'uri']
+SPECIAL_VOCABS = {'species-groups': ['conceptID', 'prefLabel', 'broader', 'definition'],
+                  'species-group-members': ['conceptID', 'taxonRank', 'scientificName']}
+
+
+def check_vocabularies():
+    for path in sorted(glob.glob(os.path.join(paths.ROOT, '*', '**', 'vocabularies', '*.csv'), recursive=True)):
+        name = os.path.splitext(os.path.basename(path))[0]
+        with open(path, encoding='utf-8', newline='') as fh:
+            reader = csv.DictReader(fh)
+            rows = list(reader)
+            header = reader.fieldnames or []
+        want = SPECIAL_VOCABS.get(name, VOCAB_COLUMNS)
+        if header[:len(want)] != want:
+            fail('{}: columns {} must start with {}'.format(rel(path), header, want))
+            continue
+        if name in SPECIAL_VOCABS:
+            continue
+        values = [row['value'] for row in rows]
+        dupes = sorted({v for v in values if values.count(v) > 1})
+        if dupes:
+            fail('{}: duplicate values {}'.format(rel(path), dupes))
+        for row in rows:
+            if row['status'] not in ('active', 'deprecated'):
+                fail('{}: {} has status {!r}'.format(rel(path), row['value'], row['status']))
+    released = os.path.join(paths.ROOT, 'released.yaml')
+    if os.path.isfile(released):  # written by the release workflow (TODO(release-hosting))
+        with open(released, encoding='utf-8') as fh:
+            for entry in yaml.safe_load(fh) or []:
+                for vocab, values in (entry.get('vocabularies') or {}).items():
+                    path = os.path.join(paths.ROOT, vocab)
+                    with open(path, encoding='utf-8', newline='') as vfh:
+                        now = {row['value'] for row in csv.DictReader(vfh)}
+                    for value in set(values) - now:
+                        fail('{}: value {!r} from release {} is gone'.format(vocab, value, entry.get('tag')))
+
+
+# -- 6, 7 and the bundle equivalence ------------------------------------------
+
+def frictionless_errors(directory):
+    """frictionless validation of a package with the REWI checks, resource
+    by resource (frictionless 5.18 Package.validate drops its checklist).
+    Returns a list of (type, resource, field, note, message)."""
+    from frictionless import Checklist, FrictionlessException, Package, system
+    out = []
+    with system.use_context(http_session=paths.offline_session(), trusted=True):
+        try:
+            package = Package(os.path.join(directory, 'datapackage.json'))
+            package.to_descriptor(validate=True)
+        except FrictionlessException as exc:
+            return [(e.type, None, None, getattr(e, 'note', ''), e.message) for e in exc.to_errors()]
+        for resource in package.resources:
+            report = resource.validate(checklist=Checklist(checks=rewi_checks.rewi_checks()))
+            for task in report.tasks:
+                for err in task.errors:
+                    out.append((err.type, resource.name, getattr(err, 'field_name', None),
+                                getattr(err, 'note', ''), err.message))
+            for err in report.errors:
+                out.append((err.type, resource.name, None, getattr(err, 'note', ''), err.message))
+    return out
+
+
+def profile_errors(document, profile_path, registry):
+    """(path, validator, message) for every profile violation."""
+    validator = jsonschema.Draft7Validator(
+        paths.load_json(profile_path), registry=registry,
+        format_checker=jsonschema.Draft7Validator.FORMAT_CHECKER)
+    out = set()
+    for err in validator.iter_errors(document):
+        out.add(('/'.join(map(str, err.absolute_path)), err.validator, err.message))
+    return out
+
+
+def _dp2_only_registry():
+    """Serves only the Data Package v2 profile; every REWI URL is refused,
+    which proves the bundle needs none of them."""
+    from referencing import Registry, Resource
+    from referencing.jsonschema import DRAFT7
+
+    def retrieve(uri):
+        if not uri.startswith(paths.DP2_BASE):
+            raise paths.OfflineError('bundle must not need ' + uri)
+        return Resource.from_contents(paths.load_json(paths.repo_path_for(uri)),
+                                      default_specification=DRAFT7)
+    return Registry(retrieve=retrieve)
+
+
+def profile_for(document):
+    url = document.get('$schema') or document.get('profile')
+    path = paths.repo_path_for(url) if isinstance(url, str) else None
+    return path
+
+
+def check_packages():
+    for directory in packages('valid') + packages('invalid'):
+        doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
+        canonical = profile_errors(doc, paths.PLOT_PROFILE, paths.offline_registry())
+        bundled = profile_errors(doc, paths.PLOT_BUNDLE, _dp2_only_registry())
+        if canonical != bundled:
+            fail('{}: canonical and bundled profiles disagree: {}'.format(
+                rel(directory), sorted(canonical ^ bundled)[:3]))
+
+    for directory in packages('valid'):
+        doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
+        if profile_for(doc) != paths.PLOT_PROFILE:
+            fail('{}: $schema must be the plot profile URL'.format(rel(directory)))
+        for path, validator, message in sorted(profile_errors(doc, paths.PLOT_PROFILE, paths.offline_registry())):
+            fail('{}: profile: {} ({})'.format(rel(directory), message[:200], path or 'package'))
+        for kind, resource, field, note, message in frictionless_errors(directory):
+            fail('{}: {} {}'.format(rel(directory), kind, message[:200]))
+
+    for directory in packages('invalid'):
+        expected_path = os.path.join(directory, 'expected.yaml')
+        if not os.path.isfile(expected_path):
+            fail('{}: no expected.yaml'.format(rel(directory)))
+            continue
+        with open(expected_path, encoding='utf-8') as fh:
+            expected = yaml.safe_load(fh)
+        doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
+        if expected['error'] == 'profile-error':
+            found = [(p, v, m) for p, v, m in profile_errors(doc, paths.PLOT_PROFILE, paths.offline_registry())
+                     if p == expected['path'] and v == expected['validator']]
+        else:
+            found = [e for e in frictionless_errors(directory)
+                     if e[0] == expected['error']
+                     and e[1] == expected.get('resource', e[1])
+                     and (expected.get('field') is None or expected['field'] in (e[2], ) or expected['field'] in e[4])
+                     and expected.get('note', '') in (e[3] or '') + e[4]]
+        if not found:
+            fail('{}: expected {} was not reported'.format(rel(directory), expected))
+
+
+# -- 8, 9 ---------------------------------------------------------------------
+
+EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})')
+FICTIONAL_PLANT_CODES = {'999999'}
+
+
+def check_privacy():
+    for directory in packages('valid') + packages('invalid'):
+        for path in glob.glob(os.path.join(directory, '*')):
+            with open(path, encoding='utf-8') as fh:
+                text = fh.read()
+            for match in EMAIL.finditer(text):
+                if match.group(1).lower() != 'example.org':
+                    fail('{}: email outside example.org: {}'.format(rel(path), match.group(0)))
+            if os.path.basename(path) == 'site_facilities.csv':
+                with open(path, encoding='utf-8', newline='') as fh:
+                    for row in csv.DictReader(fh):
+                        code = (row.get('eiaPlantCode') or '').strip()
+                        if code and code not in FICTIONAL_PLANT_CODES:
+                            fail('{}: eiaPlantCode {} (use the fictional 999999)'.format(rel(path), code))
+
+
+def check_released():
+    released = os.path.join(paths.ROOT, 'released.yaml')
+    if not os.path.isfile(released):
+        return  # no release yet: nothing can have changed
+    with open(released, encoding='utf-8') as fh:
+        for entry in yaml.safe_load(fh) or []:
+            for file_path, digest in (entry.get('sha256') or {}).items():
+                import hashlib
+                path = os.path.join(paths.ROOT, file_path)
+                with open(path, 'rb') as dfh:
+                    if hashlib.sha256(dfh.read()).hexdigest() != digest:
+                        fail('{}: changed since release {}'.format(file_path, entry.get('tag')))
+
+
+def main():
+    socket.socket.connect = _refuse_network
+    steps = [('1 parse and meta-validate', check_parse_and_meta),
+             ('2 generated files current', check_generated),
+             ('3 lint', check_lint),
+             ('4 URLs resolve', check_urls),
+             ('5 vocabularies', check_vocabularies),
+             ('6/7 packages', check_packages),
+             ('8 privacy', check_privacy),
+             ('9 released files', check_released)]
+    for title, step in steps:
+        before = len(FAILURES)
+        step()
+        print('{:<28} {}'.format(title, 'ok' if len(FAILURES) == before else 'FAILED'))
+    if FAILURES:
+        print('{} failure(s)'.format(len(FAILURES)))
+        return 1
+    print('all checks passed')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

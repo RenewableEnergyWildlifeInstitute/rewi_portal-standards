@@ -1,0 +1,87 @@
+# Architecture
+
+## Components
+
+- **REWI core** (`core/`): shared definitions, the `sites`, `site_facilities` and `taxa`
+  table schemas, core vocabularies and rules. The core profile requires the package
+  metadata every REWI package carries.
+- **SolSource Established Plot** (`profiles/solsource-plot/`): the protocol definition,
+  nine plot table schemas, the `location_geometries` GeoJSON resource, plot vocabularies
+  and rules. Its profile is `allOf` the Data Package v2 profile, the core profile, and the
+  plot shape.
+
+Profiles and definitions describe shape only. Every condition ("required when", "must
+match", "sums to") lives in a rules file, which documents it for people and for a future
+rules engine.
+
+## Sources and generated files
+
+| Source (edit these) | Generated (never edit) |
+| --- | --- |
+| `definitions/*.json` (except `$id` and `enum`) | `$id` and `enum` in definitions |
+| `table-schemas/*.json` (except `constraints.enum`) | `constraints.enum` in table schemas |
+| `vocabularies/*.csv` | `core/profile/rewi-core-profile.json` |
+| `manifest.yaml`, `config.yaml` | `profile/solsource-plot-profile.json` and `.bundled.json` |
+
+`scripts/build_all.py` regenerates everything; `scripts/check.py` fails when a generated
+file is stale.
+
+## Published paths
+
+Every URL is `BASE_URL` (from `config.yaml`) followed by one of these paths (`{v}` is the
+component's version). `scripts/paths.py` holds this table; no other file hardcodes a URL.
+
+| Repository path | Published path |
+| --- | --- |
+| `core/profile/rewi-core-profile.json` | `core/{v}/rewi-core-profile.json` |
+| `core/definitions/rewi-definitions.json` | `core/{v}/rewi-definitions.json` |
+| `core/table-schemas/<resource>-table-schema.json` | `core/{v}/table-schemas/<resource>-table-schema.json` |
+| `core/vocabularies/<name>.csv` | `core/{v}/vocabularies/<name>.csv` |
+| `core/rules/core-rules.yaml` | `core/{v}/rules/core-rules.yaml` |
+| `profiles/solsource-plot/profile/solsource-plot-profile.json` | `profiles/solsource-plot/{v}/solsource-plot-profile.json` |
+| `profiles/solsource-plot/definitions/plot-definitions.json` | `profiles/solsource-plot/{v}/plot-definitions.json` |
+| `profiles/solsource-plot/table-schemas/<resource>-table-schema.json` | `profiles/solsource-plot/{v}/table-schemas/<resource>-table-schema.json` |
+| `profiles/solsource-plot/vocabularies/<name>.csv` | `profiles/solsource-plot/{v}/vocabularies/<name>.csv` |
+| `profiles/solsource-plot/rules/plot-rules.yaml` | `profiles/solsource-plot/{v}/rules/plot-rules.yaml` |
+
+`BASE_URL` is not served yet (TODO(release-hosting)). The checks never fetch it: they map
+these URLs to the repository files.
+
+## Portal compatibility
+
+The standards are portal-neutral, but they must validate the same way in the tools a
+portal actually runs. The REWI portal runs frictionless-py 5.18.0 (pinned by the
+ckanext-validation fork it uses), so this repository pins the same version.
+
+- **`rewi:exclusiveMinimum`.** frictionless 5.18 rejects a native `exclusiveMinimum`
+  constraint in a Table Schema, and 5.21 accepts it only inside a Data Package v2 package,
+  not when a resource is validated on its own. So a field that must be greater than zero
+  carries `constraints.minimum: 0` plus the field property `"rewi:exclusiveMinimum": 0`,
+  and the REWI `exclusive_minimum` check rejects a value equal to 0. No integer field
+  needs it (they use `minimum: 1`). TODO(frictionless-exclusiveMinimum).
+- **`uniqueKeys`.** frictionless keeps but does not enforce Table Schema v2 `uniqueKeys`;
+  the REWI `unique_keys` check does (rule D02). A combination with an empty cell is skipped.
+- **The checks** live in `scripts/checks.py`, which imports only frictionless and attrs, so
+  a portal vendors it verbatim. frictionless 5.18 `Package.validate()` ignores its
+  `checklist` argument, so apply the checks resource by resource, as `check.py` does.
+- **Self-referencing foreign keys** say `"resource": ""` (`locations.parentLocationID`):
+  the older tableschema library that ckanext-validation uses rejects a reference with no
+  `resource` key.
+- **Bundled profile.** `solsource-plot-profile.bundled.json` is the canonical plot profile
+  plus verbatim copies of the core profile and both definitions files under
+  `definitions`, each keeping its `$id`. A draft-07 validator resolves the absolute REWI
+  refs to those copies, so a portal validates offline with no URL mapping. Only the Data
+  Package v2 ref stays external. `check.py` proves the canonical and bundled profiles
+  report identical issues on every test package. The bundle is not published.
+- **Resources in the profile** are fixed by `name`, `path` and `schema` (the table schema
+  URL). A portal that assembles `datapackage.json` from uploaded files writes those
+  canonical values, not its storage paths.
+- **`location_geometries`** is part of the standard, but only its shape is checked here
+  (rule D30 is deferred); a portal may store it as a supplementary file until then.
+
+## Tests
+
+`check.py` runs every check in build plan 9.2 with the network refused. The invalid test
+packages each fail for one reason, named in `expected.yaml`. `eiaPlantCode` values are not
+allowed in examples or tests, except the reserved fictional code `999999` used by the
+duplicate-key test.
