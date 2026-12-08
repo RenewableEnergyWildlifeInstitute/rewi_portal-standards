@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": null,
+  "title": "SolSource Established Plot definitions",
+  "description": "Shapes used only by the SolSource Established Plot profile. Shape only: conditions live in rules/plot-rules.yaml.",
+  "definitions": {
+    "protocol": {
+      "type": "object",
+      "required": [
+        "id",
+        "observationSource",
+        "observationAreaType",
+        "detectionFilter",
+        "baitType",
+        "targetTaxaComplete"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{2,100}$"
+        },
+        "observationSource": {
+          "type": "string",
+          "rewi:vocabulary": "observation-sources"
+        },
+        "observationAreaType": {
+          "type": "string",
+          "rewi:vocabulary": "area-types"
+        },
+        "detectionFilter": {
+          "type": "string",
+          "rewi:vocabulary": "detection-filters"
+        },
+        "baitType": {
+          "type": "string",
+          "rewi:vocabulary": "bait-types"
+        },
+        "targetTaxaComplete": {
+          "type": "boolean"
+        },
+        "methodReference": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}
