@@ -209,7 +209,11 @@ def check_urls():
 
 VOCAB_COLUMNS = ['value', 'label', 'definition', 'status', 'addedInVersion', 'replacedBy', 'uri']
 SPECIAL_VOCABS = {'species-groups': ['conceptID', 'prefLabel', 'broader', 'definition'],
-                  'species-group-members': ['conceptID', 'taxonRank', 'scientificName']}
+                  'species-group-members': ['conceptID', 'taxonRank', 'scientificName'],
+                  # Taxa whose exact locations must not be published; a
+                  # portal coarsens study areas that name one.
+                  'sensitive-taxa': ['scientificName', 'taxonRank', 'reason', 'status',
+                                     'addedInVersion']}
 
 
 def check_vocabularies():
