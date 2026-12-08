@@ -95,3 +95,13 @@ listed; the validation entry supplies `resource_schema`, `validation_options` an
 - Clearing the dropdown clears `schema`, which switches validation off for that resource.
 - An unknown template key is rejected with a `ValidationError` rather than silently
   ignored, and keys cannot traverse outside `validation_templates/`.
+
+## REWI portal standards (`standards/`)
+
+`standards/` holds the REWI data-package standards: the REWI core profile and the
+SolSource Established Plot profile for wildlife field-observation surveys, with their
+table schemas, vocabularies, rules files, example and checks. It is portal-neutral and
+independent of the CKAN plugin above: nothing under `ckanext/` imports it, it is not
+part of the Python package, and it carries its own licences (CC-BY-4.0 for schemas,
+vocabularies and docs; MIT for scripts). See `standards/README.md`. Portals use it by
+vendoring a pinned commit.
