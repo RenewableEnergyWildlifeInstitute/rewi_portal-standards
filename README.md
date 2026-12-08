@@ -1,97 +1,122 @@
-# ckanext-rewi_schemas
+# REWI portal standards
 
-[ckanext-scheming](https://github.com/ckan/ckanext-scheming) metadata schemas for the
-**REWI Research Database**, plus a small plugin that lets each resource pick an approved
-Frictionless Table Schema from a dropdown instead of uploading its own.
+Frictionless Data Package profiles for wildlife data collected around renewable energy
+facilities. They describe the shape of the data and the rules it must follow. They do not
+depend on any portal; a portal uses them by copying files from a pinned commit (see
+[How the REWI data portal uses this repository](#how-the-rewi-data-portal-uses-this-repository)).
 
-## What it does
+| Component | Version | What it covers |
+| --- | --- | --- |
+| REWI core (`core/`) | 1.0.0 (unreleased) | Package metadata every REWI package carries; the `sites`, `site_facilities` and `taxa` tables |
+| SolSource Established Plot (`profiles/solsource-plot/`) | 1.0.0 (unreleased) | Field observation surveys at established plots, transects and points: locations, surveys, observations, opportunistic sightings |
 
-`ckanext-validation` validates a resource against the Table Schema held in the
-resource's `schema` field, and skips any resource whose `schema` is empty — in both sync
-and async mode. This package turns that free-form field into a governed choice:
+This repository was called `ckanext-rewi_schemas` and used to hold a small CKAN plugin.
+The plugin was unused and has been removed; it is in the git history before the merge of
+the standards into `main`.
 
-1. The resource form shows a **Validation template** dropdown listing the JSON files in
-   `validation_templates/`.
-2. On save, `before_resource_create` / `before_resource_update` resolve the chosen key to
-   that file's contents and write it into `schema`.
-3. `ckanext-validation` proceeds exactly as it normally would.
+## Where to go next
 
-The upload / URL / paste-JSON widget is removed from the form, so the UI offers only
-approved templates. The API still accepts a raw `schema`, which is what admin tooling and
-harvesters use.
+| You want to | Read |
+| --- | --- |
+| Prepare a SolSource Established Plot data package | [user guide](profiles/solsource-plot/docs/user-guide.md) |
+| Propose or make a change to a schema or vocabulary | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Understand how the standards are built and why | [architecture](docs/architecture.md) |
+| Decide on a version number, or pin a version | [versioning](docs/versioning.md) |
+| See what is unfinished | [open items](docs/open-items.md) |
+| Read the original build plan | [`BUILD_PLAN.md`](BUILD_PLAN.md) (historical) |
+
+## Quick start
+
+Needs Python 3.10 or later and git.
+
+```
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+
+python scripts/check.py              # all checks; prints "all checks passed"
+python scripts/build_all.py --check  # fails if a generated file is stale
+python scripts/build_all.py          # rebuild generated files after editing sources
+```
+
+The scripts find their files from their own location, so they run from any directory.
+`check.py` never uses the network.
+
+## Using a profile
+
+A package names its profile in `$schema` and follows Data Package v2:
+
+```json
+{"$schema": "https://standards.rewi.org/profiles/solsource-plot/1.0.0/solsource-plot-profile.json", ...}
+```
+
+`https://standards.rewi.org/` is an identifier for now; nothing is served there yet
+([open items](docs/open-items.md), `release-hosting`).
+
+To prepare a package, start from `profiles/solsource-plot/examples/example-tortoise/` and
+read the [user guide](profiles/solsource-plot/docs/user-guide.md).
+
+Plain `frictionless validate` does not check everything: `uniqueKeys` and "greater than
+zero" need the REWI checks in `scripts/checks.py`. Why, and how to apply them, is in
+[architecture](docs/architecture.md#portal-compatibility). `check.py` validates only the
+example and test packages in this repository; it takes no package path.
+
+## How the REWI data portal uses this repository
+
+The REWI data portal (the `rewi-data-portal` repository) does not install anything from
+here. It copies files instead:
+
+1. `ckan/tools/vendor_rewi_standards.py` in the portal copies, byte for byte, the files
+   the SolSource plot package type needs from one commit of this repository. It reads
+   them with `git show <commit>:<path>`, so the state of your working tree does not
+   matter.
+
+   ```
+   python ckan/tools/vendor_rewi_standards.py --from ~/dev/rewi_portal-standards --ref <commit>
+   ```
+
+2. They land in the portal's package type `solsource_plot_1_0_0`, together with a
+   `VENDORED_FROM` file that records the repository and commit, and `SHA256SUMS`.
+   `scripts/checks.py` is copied to the portal's `packages/standard_checks.py`.
+3. The portal's tests check the vendored files against `SHA256SUMS`.
+
+To update the portal after a change here: commit and push the change to `main`, then run
+the vendoring script in the portal with the new commit and run its tests.
+
+Pin a full commit SHA. There are no release tags yet; when there are, pin a tag (see
+[versioning](docs/versioning.md)).
 
 ## Layout
 
-```
-ckanext/rewi_schemas/
-├── plugin.py                      # helper + IResourceController hooks
-├── schemas/
-│   └── rewi_dataset.json          # dataset_type: "dataset"
-└── validation_templates/
-    ├── site_metadata_v1.json      # STARTER — replace with real columns
-    └── water_quality_sample_v1.json
-```
+| Path | Contents |
+| --- | --- |
+| `config.yaml` | `BASE_URL` and component versions (set nowhere else) |
+| `requirements.txt` | pinned Python dependencies |
+| `core/` | core definitions, table schemas, vocabularies, rules, generated core profile, `CHANGELOG.md` |
+| `profiles/solsource-plot/` | plot definitions, `manifest.yaml`, table schemas, vocabularies, rules, generated profiles, example, tests, user guide, `CHANGELOG.md` |
+| `scripts/` | `build_all.py` (runs `build_enums.py` and `build_profiles.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (URL mapping) |
+| `vendor/datapackage-v2/` | offline copies of the Data Package v2 profiles |
+| `ci/standards-check.yml` | the CI workflow, not yet active (see [CI](#ci)) |
+| `docs/` | [architecture](docs/architecture.md), [versioning](docs/versioning.md), [open items](docs/open-items.md) |
+| `.github/ISSUE_TEMPLATE/` | issue forms (vocabulary value, schema change, bug) |
+| `CONTRIBUTING.md` | [how to propose and make changes](CONTRIBUTING.md) |
+| `CITATION.cff` | how to cite the standards |
+| `LICENSE`, `LICENSE-CODE` | licences (below) |
+| `BUILD_PLAN.md` | the original build plan; historical |
 
-## Adding a template
+Which files are sources and which are generated is in
+[architecture](docs/architecture.md#sources-and-generated-files). Generated files are
+committed.
 
-Drop a Table Schema JSON file into `validation_templates/` and restart CKAN. The dropdown
-is built from disk at request time, so no schema edit is needed. The filename stem is the
-stored key; the descriptor's optional top-level `title` is the label shown to users.
+## Licences
 
-Templates are themselves validated: `resource_schema_validator` runs
-`tableschema.validate()` over whatever gets written into `schema`, so a malformed template
-fails loudly at save time rather than silently mis-validating data.
+Schemas, vocabularies, rules, examples and documentation: CC-BY-4.0 ([`LICENSE`](LICENSE)).
+Scripts: MIT ([`LICENSE-CODE`](LICENSE-CODE)).
 
-## Divergence from upstream
+## CI
 
-Kept deliberately small, so upstream changes are easy to absorb:
-
-- `schemas/rewi_dataset.json` is `ckanext-validation`'s own
-  `examples/ckan_default_schema.json` — itself a reimplementation of CKAN's stock dataset
-  form — with exactly two changes:
-  - one field added (`validation_template`);
-  - the `schema` field keeps `"preset": "resource_schema"` and overrides **only**
-    `form_snippet`. Scheming merges as `dict(preset, **field)`, so validators,
-    output validators and display snippet are still inherited from upstream's preset.
-- `dataset_fields` is byte-identical to upstream. The dataset form is unchanged.
-- No core CKAN or plugin code is patched.
-
-## Installing
-
-```
-pip install -e 'git+https://github.com/rewi/ckanext-rewi_schemas.git@<SHA>#egg=ckanext-rewi_schemas'
-```
-
-Add `rewi_schemas` to `ckan.plugins`, **before** `validation` — its
-`before_resource_create` must populate `schema` before validation looks at it.
-
-Then point scheming at the schema. These two settings must be written into `ckan.ini`,
-**not** supplied as `CKAN___SCHEMING__*` environment variables:
-
-```
-ckan config-tool /srv/app/ckan.ini \
-  "scheming.dataset_schemas=ckanext.rewi_schemas:schemas/rewi_dataset.json" \
-  "scheming.presets=ckanext.scheming:presets.json ckanext.validation:presets.json"
-```
-
-Scheming reads both inside its own `update_config()`, which runs before ckanext-envvars
-has copied environment variables into the config. Via env vars they resolve to nothing:
-`package_types()` returns `[]`, CKAN falls back to the stock dataset form, and **no error
-is logged**. Scheming's source flags this itself (`FIXME: need to read configuration in
-update_config`).
-
-`scheming.presets` overrides rather than appends, so scheming's own presets must stay
-listed; the validation entry supplies `resource_schema`, `validation_options` and
-`hidden_in_form`.
-
-> Do not enable `scheming.dataset_schemas` before this package is installed. An
-> unresolvable path raises `SchemingException` during plugin init, and every container
-> loading `scheming_datasets` — including background workers — fails to start.
-
-## Notes
-
-- Schemas and templates are read at startup / request time respectively; restart CKAN
-  after changing a dataset schema.
-- Clearing the dropdown clears `schema`, which switches validation off for that resource.
-- An unknown template key is rejected with a `ValidationError` rather than silently
-  ignored, and keys cannot traverse outside `validation_templates/`.
+`ci/standards-check.yml` runs `build_all.py --check` and `check.py` on every pull request,
+with frictionless 5.18.0 (must pass) and 5.21.0 (informational). It is not active: GitHub
+only runs workflows from `.github/workflows/`, and pushing a file there needs a token with
+the `workflow` scope. To switch it on, move it to `.github/workflows/standards-check.yml`.
+Until then, run the two commands from the quick start before every push.

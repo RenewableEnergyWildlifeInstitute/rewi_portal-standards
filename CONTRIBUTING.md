@@ -1,0 +1,33 @@
+# Contributing
+
+## Proposing a change
+
+Open an issue on
+[the GitHub repository](https://github.com/RenewableEnergyWildlifeInstitute/rewi_portal-standards/issues/new/choose)
+using one of its templates:
+
+- **Vocabulary value:** give the value, label, definition and the vocabulary file it
+  belongs to.
+- **Schema change:** say which component and file, the change, and whether it is a patch,
+  minor or major change under [versioning](docs/versioning.md).
+- **Bug:** something in the standards or their checks is wrong.
+
+## Making a change
+
+1. Branch from `main`.
+2. Edit only source files: definitions, table schemas, vocabularies, rules, manifest,
+   `config.yaml`. The list of sources and generated files is in
+   [architecture](docs/architecture.md#sources-and-generated-files).
+3. Run `python scripts/build_all.py` and commit the regenerated files.
+4. Run `python scripts/check.py`. CI is not active yet (see [README](README.md#ci)), so
+   this local run is the only check.
+5. Add a line to the component's `CHANGELOG.md` under the next version.
+
+## Rules for content
+
+- Vocabulary values are never deleted. They are marked `deprecated` and, where one
+  exists, point at their replacement in `replacedBy`.
+- Profiles and definitions describe shape only: no `if`, `then`, `else`, `dependencies`
+  or `not`. Conditions go in a rules file.
+- Examples and tests use fictional values only: no real names, no email outside
+  `example.org`, no EIA plant codes, no coordinates of real study sites.

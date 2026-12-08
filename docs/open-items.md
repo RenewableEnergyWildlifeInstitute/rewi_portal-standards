@@ -1,0 +1,24 @@
+# Open items
+
+Every `TODO(<topic>)` in this directory, and the plan items deferred from the first build.
+Other differences from the build plan are listed in
+[architecture](architecture.md#differences-from-the-build-plan).
+
+| Topic | What is open | Where |
+| --- | --- | --- |
+| themes | The keyword-theme list. Until it exists, `keyword-themes.csv` has headers only and `themes` has no enum. | `core/vocabularies/keyword-themes.csv` |
+| species-groups | Species groups and their members; SKOS output for them. | `core/vocabularies/species-group*.csv` |
+| behaviors | The behaviors list is a starter list; confirm it. | `profiles/solsource-plot/vocabularies/behaviors.csv` |
+| definition | Vocabulary definitions the plan did not give. | every vocabulary marked `TODO(definition)` |
+| release-hosting | Publish releases at `BASE_URL` (GitHub Pages or other); `release.yml`; `build_site.py`; dry-run release. `BASE_URL` is an identifier until then. | `config.yaml` |
+| zenodo | Archive releases and add the DOI to `CITATION.cff`. | `CITATION.cff` |
+| templates | `build_templates.py`: one Excel workbook per area-type group (plan 9.1). | |
+| data-dictionary | `build_docs.py`: `data-dictionary.md` per profile. | |
+| r-smoke-test | Read each example with the R frictionless package. | |
+| frictionless-upgrade | Move to frictionless 5.21+ together with the REWI portal. CI already runs 5.21 as a non-blocking job. | `requirements.txt` |
+| frictionless-exclusiveMinimum | Switch `rewi:exclusiveMinimum` to the native keyword once per-resource validation runs in a v2 context. | table schemas |
+| frictionless | Confirm frictionless-py validates a package that contains the non-tabular `location_geometries` resource without error (plan 6.6); no test package includes it yet. | |
+| rules-engine | A validator that executes the rules files. D02 and R14 are already enforced by `scripts/checks.py`; everything else (R01–R13, D03–D30, M01–M03, P01–P08) is documentation only. Note R02: the `%z` datetime format accepts `Z`, so only the rule rejects it. | `rules/*.yaml` |
+| project-sampling-design | Where the portal gets `project.samplingDesign` (rule P07). | `core/rules/core-rules.yaml` |
+| source | Rules carry `source: build plan 8.x`; replace with review references where they exist. | `rules/*.yaml` |
+| later profiles | Camtrap DP supplement, movement and fatality profiles. | |

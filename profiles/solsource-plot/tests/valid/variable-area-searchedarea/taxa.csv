@@ -1,0 +1,3 @@
+scientificName,taxonID,taxonRank,kingdom,phylum,class,order,family,genus,vernacularName_eng,incidental
+Danaus plexippus,,species,,,,,,,monarch,false
+Pheucticus ludovicianus,,species,,,,,,,,true

@@ -1,0 +1,7 @@
+# Pinned to match the REWI portal, so a package that passes these checks also
+# passes the portal (docs/architecture.md, "Portal compatibility").
+# TODO(frictionless-upgrade): move to 5.21+ together with the portal.
+frictionless==5.18.0
+jsonschema==4.25.1
+PyYAML==6.0.1
+requests>=2.31

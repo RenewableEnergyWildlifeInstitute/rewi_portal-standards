@@ -1,0 +1,6 @@
+# The only place these values are set. Every URL in a profile, definition or
+# package is BASE_URL followed by a published path (docs/architecture.md).
+# BASE_URL is an identifier until release hosting exists: TODO(release-hosting).
+BASE_URL: https://standards.rewi.org/
+CORE_VERSION: 1.0.0
+PLOT_VERSION: 1.0.0

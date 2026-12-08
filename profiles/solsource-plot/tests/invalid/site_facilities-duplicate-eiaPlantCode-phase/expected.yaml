@@ -1,0 +1,4 @@
+error: "unique-error"
+resource: "site_facilities"
+field: "eiaPlantCode"
+note: "uniqueKeys"

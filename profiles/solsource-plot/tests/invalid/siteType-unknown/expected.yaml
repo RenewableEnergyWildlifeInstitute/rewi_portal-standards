@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "sites"
+field: "siteType"
+note: "enum"

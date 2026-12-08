@@ -1,0 +1,2 @@
+opportunisticID,siteID,locationID,eventDate,latitude,longitude,coordinateUncertainty_m,scientificName,observationType,quantity,quantityType,lifeStage,sex,observerID,opportunisticComments
+OPP-1,SITE-C,,2024-08-01T12:15:00-05:00,,,,Pheucticus ludovicianus,individual,1,individuals,,,TECH-05,

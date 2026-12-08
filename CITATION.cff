@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these standards, please cite them as below."
+title: "REWI portal standards: REWI core and SolSource Established Plot data package profiles"
+type: dataset
+authors:
+  - name: "Renewable Energy Wildlife Institute"
+version: "1.0.0"
+license: CC-BY-4.0
+repository-code: "https://github.com/RenewableEnergyWildlifeInstitute/rewi_portal-standards"
+url: "https://standards.rewi.org/"
+keywords:
+  - frictionless data package
+  - wildlife survey
+  - renewable energy
+# TODO(zenodo): add the DOI once releases are archived.

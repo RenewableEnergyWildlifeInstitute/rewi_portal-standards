@@ -1,0 +1,2 @@
+locationID,siteID,parentLocationID,latitude,longitude,coordinateUncertainty_m,facilityElement,historicalLandUse,establishedDate,length_m,width_m,radius_m,truncationDistance_m,shape,designArea_m2
+AREA-01,SITE-C,,40.0035,-100.0040,,road,,,,,,,irregular,

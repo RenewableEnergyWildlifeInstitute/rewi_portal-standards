@@ -1,0 +1,30 @@
+# To switch CI on, move this file to .github/workflows/standards-check.yml at the
+# repository root (pushing it needs a GitHub token with the "workflow" scope).
+
+name: standards-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - frictionless: "5.18.0"   # the portal's version: must pass
+            experimental: false
+          - frictionless: "5.21.0"   # early warning for TODO(frictionless-upgrade)
+            experimental: true
+    continue-on-error: ${{ matrix.experimental }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install -r requirements.txt "frictionless==${{ matrix.frictionless }}"
+      - run: python scripts/build_all.py --check
+      - run: python scripts/check.py
