@@ -49,3 +49,9 @@ committed. `python scripts/build_all.py` rebuilds them; `check.py` fails if they
 
 Schemas, vocabularies, rules and documentation: CC-BY-4.0 (`LICENSE`).
 Scripts: MIT (`LICENSE-CODE`).
+
+## CI
+
+`ci/standards-check.yml` runs `build_all.py --check` and `check.py` on every pull request
+that touches `standards/`, with frictionless 5.18.0 (required) and 5.21.0 (informational).
+To switch it on, move it to `.github/workflows/` at the repository root.
