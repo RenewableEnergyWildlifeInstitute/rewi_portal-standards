@@ -3,7 +3,7 @@
 ## Proposing a change
 
 Open an issue on
-[the GitHub repository](https://github.com/RenewableEnergyWildlifeInstitute/ckanext-rewi_schemas/issues/new/choose)
+[the GitHub repository](https://github.com/RenewableEnergyWildlifeInstitute/rewi_portal-standards/issues/new/choose)
 using one of its templates:
 
 - **Vocabulary value:** give the value, label, definition and the vocabulary file it
@@ -14,7 +14,7 @@ using one of its templates:
 
 ## Making a change
 
-1. Branch from `solsource-plot-profile` (until it is merged into `main`).
+1. Branch from `main`.
 2. Edit only source files: definitions, table schemas, vocabularies, rules, manifest,
    `config.yaml`. The list of sources and generated files is in
    [architecture](docs/architecture.md#sources-and-generated-files).

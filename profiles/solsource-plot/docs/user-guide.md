@@ -126,6 +126,6 @@ for points.
 ## Asking for a new keyword theme or vocabulary value
 
 Open a "Vocabulary value" issue on
-[the standards repository](https://github.com/RenewableEnergyWildlifeInstitute/ckanext-rewi_schemas/issues/new/choose)
+[the standards repository](https://github.com/RenewableEnergyWildlifeInstitute/rewi_portal-standards/issues/new/choose)
 with the value, a label and a definition. Values are added in a new minor version;
 existing values are never removed.

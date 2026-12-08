@@ -6,7 +6,7 @@ authors:
   - name: "Renewable Energy Wildlife Institute"
 version: "1.0.0"
 license: CC-BY-4.0
-repository-code: "https://github.com/RenewableEnergyWildlifeInstitute/ckanext-rewi_schemas"
+repository-code: "https://github.com/RenewableEnergyWildlifeInstitute/rewi_portal-standards"
 url: "https://standards.rewi.org/"
 keywords:
   - frictionless data package

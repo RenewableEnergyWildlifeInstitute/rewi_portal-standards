@@ -10,4 +10,4 @@ labels: standards, schema
 
 **Why:**
 
-**Compatibility** (see `standards/docs/versioning.md`: patch, minor or major?):
+**Compatibility** (see `docs/versioning.md`: patch, minor or major?):

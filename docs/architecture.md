@@ -89,13 +89,13 @@ duplicate-key test.
 
 ## Differences from the build plan
 
-[`BUILD_PLAN.md`](../BUILD_PLAN.md) is the plan this directory was built from. It is kept
+[`BUILD_PLAN.md`](../BUILD_PLAN.md) is the plan this repository was built from. It is kept
 as a record and is not updated. Where the build differs from it, this list and
 [open items](open-items.md) are current.
 
 | Plan | What was built | Why |
 | --- | --- | --- |
-| A separate repository, `rewi-portal-standards` | `standards/` in the ckanext-rewi_schemas repository, on branch `solsource-plot-profile` | Decided at build time |
+| A separate repository, `rewi-portal-standards` | This repository, `rewi_portal-standards` (first built in `standards/` of the former ckanext-rewi_schemas repository, then moved to the root when the old CKAN plugin was removed) | Decided at build time |
 | Python 3.11+, frictionless-py 5.21.x | frictionless-py 5.18.0; CI runs Python 3.10 | Match the portal (see "Portal compatibility") |
 | `exclusiveMinimum: 0` in table schemas | `minimum: 0` plus `"rewi:exclusiveMinimum": 0`, enforced by `checks.py` | frictionless 5.18 rejects the native keyword |
 | D02 removed, `uniqueKeys` left to frictionless | D02 kept and enforced by the `unique_keys` check | frictionless does not enforce `uniqueKeys` |

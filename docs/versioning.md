@@ -23,4 +23,4 @@ Nothing has been released. Both components are at 1.0.0 (unreleased), no tags ex
 there is no release workflow yet (`release-hosting` in [open items](open-items.md)).
 Until the first release, consumers pin a full commit SHA. How the REWI data portal pins
 and copies the files is in the
-[root README](../../README.md#how-the-rewi-data-portal-uses-this-repository).
+[README](../README.md#how-the-rewi-data-portal-uses-this-repository).

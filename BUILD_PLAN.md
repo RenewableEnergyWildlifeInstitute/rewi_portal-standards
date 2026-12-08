@@ -1,6 +1,6 @@
 # Build plan: REWI portal standards v1.0
 
-> **Historical document.** This is the plan `standards/` was first built from, kept as a
+> **Historical document.** This is the plan this repository was first built from, kept as a
 > record; only this note was added. Parts of it changed during the build, and parts are
 > not built yet. Its section 1 instructions and section 2 questions are no longer live.
 > For the current state, read:
