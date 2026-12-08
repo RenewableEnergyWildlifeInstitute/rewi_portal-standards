@@ -4,6 +4,11 @@ This guide is for people preparing a SolSource Established Plot data package: fi
 surveys of wildlife at established plots, transects and points, on or around energy
 facilities. Start from `examples/example-tortoise/` and change it to fit your study.
 
+There is no command yet that checks your own package against every REWI rule:
+`scripts/check.py` checks only the packages in this repository. Plain `frictionless
+validate` catches most problems, but not the two described under "Values that must be
+greater than zero" below.
+
 A package is a folder (or zip) with a `datapackage.json` and one CSV per table. The
 required tables are `sites`, `taxa`, `locations`, `surveys` and `observations`. The data
 dictionary for every column is in the table schemas under `table-schemas/` (and in
@@ -120,5 +125,7 @@ for points.
 
 ## Asking for a new keyword theme or vocabulary value
 
-Open a "Vocabulary value" issue on the standards repository with the value, a label and a
-definition. Values are added in a new minor version; existing values are never removed.
+Open a "Vocabulary value" issue on
+[the standards repository](https://github.com/RenewableEnergyWildlifeInstitute/ckanext-rewi_schemas/issues/new/choose)
+with the value, a label and a definition. Values are added in a new minor version;
+existing values are never removed.
