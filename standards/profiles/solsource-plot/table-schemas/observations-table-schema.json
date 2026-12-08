@@ -30,7 +30,16 @@
       "name": "observationType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "individual",
+          "habitatFeature",
+          "tracks",
+          "scat",
+          "sign",
+          "call",
+          "featherSpot"
+        ]
       },
       "rewi:vocabulary": "observation-types"
     },
@@ -48,7 +57,14 @@
       "name": "quantityType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "individuals",
+          "featureCount",
+          "percentCover",
+          "interceptHits",
+          "presence"
+        ]
       },
       "rewi:vocabulary": "quantity-types"
     },
@@ -63,18 +79,45 @@
       "name": "lifeStage",
       "type": "string",
       "description": "'unknown' = looked but could not tell; blank = not recorded.",
-      "rewi:vocabulary": "life-stages"
+      "rewi:vocabulary": "life-stages",
+      "constraints": {
+        "enum": [
+          "adult",
+          "subadult",
+          "juvenile",
+          "unknown"
+        ]
+      }
     },
     {
       "name": "sex",
       "type": "string",
       "description": "'unknown' = looked but could not tell; blank = not recorded.",
-      "rewi:vocabulary": "sexes"
+      "rewi:vocabulary": "sexes",
+      "constraints": {
+        "enum": [
+          "female",
+          "male",
+          "unknown"
+        ]
+      }
     },
     {
       "name": "behavior",
       "type": "string",
-      "rewi:vocabulary": "behaviors"
+      "rewi:vocabulary": "behaviors",
+      "constraints": {
+        "enum": [
+          "foraging",
+          "resting",
+          "moving",
+          "flying",
+          "vocalizing",
+          "basking",
+          "burrowing",
+          "nectaring"
+        ]
+      }
     },
     {
       "name": "distance_m",
@@ -95,7 +138,13 @@
     {
       "name": "distanceUncertaintyType",
       "type": "string",
-      "rewi:vocabulary": "distance-uncertainty-types"
+      "rewi:vocabulary": "distance-uncertainty-types",
+      "constraints": {
+        "enum": [
+          "interval",
+          "measurementError"
+        ]
+      }
     },
     {
       "name": "detectionIntervalStart_s",

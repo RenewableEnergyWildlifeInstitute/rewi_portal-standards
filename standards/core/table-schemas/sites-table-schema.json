@@ -16,7 +16,16 @@
       "name": "siteType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "solarFacility",
+          "windFacility",
+          "restoredHabitat",
+          "protectedNaturalArea",
+          "agriculturalLand",
+          "pasture",
+          "transmission"
+        ]
       },
       "rewi:vocabulary": "site-types"
     },

@@ -57,14 +57,37 @@
       "name": "facilityElement",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "pvArray",
+          "genTie",
+          "fence",
+          "road",
+          "building",
+          "otherInfrastructure",
+          "notOnFacility"
+        ]
       },
       "rewi:vocabulary": "facility-elements"
     },
     {
       "name": "historicalLandUse",
       "type": "string",
-      "rewi:vocabulary": "historical-land-uses"
+      "rewi:vocabulary": "historical-land-uses",
+      "constraints": {
+        "enum": [
+          "rowCrop",
+          "hayfield",
+          "pasture",
+          "oldField",
+          "prairie",
+          "shrubland",
+          "woodland",
+          "desert",
+          "developed",
+          "unknown"
+        ]
+      }
     },
     {
       "name": "establishedDate",
@@ -108,7 +131,14 @@
     {
       "name": "shape",
       "type": "string",
-      "rewi:vocabulary": "shapes"
+      "rewi:vocabulary": "shapes",
+      "constraints": {
+        "enum": [
+          "rectangle",
+          "circle",
+          "irregular"
+        ]
+      }
     },
     {
       "name": "designArea_m2",

@@ -14,7 +14,19 @@
       "name": "habitatClass",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "prairie",
+          "woodland",
+          "riparian",
+          "agriculture",
+          "bareGround",
+          "panelRows",
+          "shrubland",
+          "managedHerbaceous",
+          "desert",
+          "openWater"
+        ]
       },
       "rewi:vocabulary": "habitat-classes"
     },

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": null,
+  "$id": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json",
   "title": "REWI core shared definitions",
   "description": "Shapes shared by every REWI profile. Shape only: conditions live in rules/core-rules.yaml.",
   "definitions": {
@@ -33,7 +33,14 @@
           "type": "array",
           "items": {
             "type": "string",
-            "rewi:vocabulary": "contributor-roles"
+            "rewi:vocabulary": "contributor-roles",
+            "enum": [
+              "contact",
+              "principalInvestigator",
+              "rightsHolder",
+              "publisher",
+              "contributor"
+            ]
           }
         },
         "role": {
@@ -65,7 +72,10 @@
         },
         "scope": {
           "type": "string",
-          "rewi:vocabulary": "license-scopes"
+          "rewi:vocabulary": "license-scopes",
+          "enum": [
+            "data"
+          ]
         }
       }
     },
@@ -97,7 +107,15 @@
         },
         "samplingDesign": {
           "type": "string",
-          "rewi:vocabulary": "sampling-designs"
+          "rewi:vocabulary": "sampling-designs",
+          "enum": [
+            "simpleRandom",
+            "systematicRandom",
+            "clusteredRandom",
+            "experimental",
+            "targeted",
+            "opportunistic"
+          ]
         },
         "individualAnimals": {
           "type": "boolean"
@@ -259,7 +277,17 @@
         },
         "taxonRank": {
           "type": "string",
-          "rewi:vocabulary": "taxon-ranks"
+          "rewi:vocabulary": "taxon-ranks",
+          "enum": [
+            "kingdom",
+            "phylum",
+            "class",
+            "order",
+            "family",
+            "genus",
+            "species",
+            "subspecies"
+          ]
         },
         "kingdom": {
           "type": "string"
@@ -300,7 +328,21 @@
       "properties": {
         "relationType": {
           "type": "string",
-          "rewi:vocabulary": "relation-types"
+          "rewi:vocabulary": "relation-types",
+          "enum": [
+            "IsPartOf",
+            "HasPart",
+            "IsSupplementTo",
+            "IsSupplementedBy",
+            "IsDerivedFrom",
+            "IsSourceOf",
+            "IsNewVersionOf",
+            "IsPreviousVersionOf",
+            "References",
+            "IsReferencedBy",
+            "Cites",
+            "IsCitedBy"
+          ]
         },
         "relatedIdentifier": {
           "type": "string",
@@ -308,7 +350,13 @@
         },
         "relatedIdentifierType": {
           "type": "string",
-          "rewi:vocabulary": "related-identifier-types"
+          "rewi:vocabulary": "related-identifier-types",
+          "enum": [
+            "DOI",
+            "URL",
+            "Handle",
+            "ARK"
+          ]
         }
       }
     },

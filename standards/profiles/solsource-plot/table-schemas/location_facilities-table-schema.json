@@ -14,7 +14,16 @@
     {
       "name": "trackingType",
       "type": "string",
-      "rewi:vocabulary": "tracking-types"
+      "rewi:vocabulary": "tracking-types",
+      "constraints": {
+        "enum": [
+          "fixedAxis",
+          "singleAxisTracking",
+          "dualAxisTracking",
+          "parabolicTrough",
+          "powerTower"
+        ]
+      }
     },
     {
       "name": "panelDensity",
@@ -27,7 +36,23 @@
     {
       "name": "plantingContext",
       "type": "string",
-      "rewi:vocabulary": "planting-contexts"
+      "rewi:vocabulary": "planting-contexts",
+      "constraints": {
+        "enum": [
+          "restorationArea",
+          "habitatSetAside",
+          "voluntaryPollinatorPlanting",
+          "requiredPollinatorPlantingOrdinance",
+          "requiredPollinatorPlantingScorecard",
+          "lowGrowingGrassOperations",
+          "lowGrowingGrassTravel",
+          "stormwaterSettlingArea",
+          "drainageDitch",
+          "vegetatedWetland",
+          "woodyPlanting",
+          "bareGround"
+        ]
+      }
     },
     {
       "name": "graded",

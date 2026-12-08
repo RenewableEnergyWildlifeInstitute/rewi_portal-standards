@@ -15,7 +15,12 @@
       "name": "eiaStatus",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "assigned",
+          "notYetAssigned",
+          "notReported"
+        ]
       },
       "rewi:vocabulary": "eia-status"
     },

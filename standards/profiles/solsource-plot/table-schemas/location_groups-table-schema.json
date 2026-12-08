@@ -14,7 +14,12 @@
       "name": "groupType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "block",
+          "pair",
+          "cluster"
+        ]
       },
       "rewi:vocabulary": "group-types"
     },

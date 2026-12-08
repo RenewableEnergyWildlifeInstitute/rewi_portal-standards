@@ -41,7 +41,12 @@
       "name": "surveyStatus",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "completed",
+          "partial",
+          "aborted"
+        ]
       },
       "rewi:vocabulary": "survey-statuses"
     },
@@ -92,7 +97,16 @@
       "name": "areaReductionReason",
       "type": "string",
       "description": "Required when proportionSearched < 1 (rule R12).",
-      "rewi:vocabulary": "area-reduction-reasons"
+      "rewi:vocabulary": "area-reduction-reasons",
+      "constraints": {
+        "enum": [
+          "inaccessible",
+          "inundated",
+          "vegetationObstruction",
+          "infrastructure",
+          "safety"
+        ]
+      }
     },
     {
       "name": "surveyComments",

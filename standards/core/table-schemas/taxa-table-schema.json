@@ -20,7 +20,17 @@
       "name": "taxonRank",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "kingdom",
+          "phylum",
+          "class",
+          "order",
+          "family",
+          "genus",
+          "species",
+          "subspecies"
+        ]
       },
       "rewi:vocabulary": "taxon-ranks"
     },

@@ -71,7 +71,16 @@
       "name": "observationType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "individual",
+          "habitatFeature",
+          "tracks",
+          "scat",
+          "sign",
+          "call",
+          "featherSpot"
+        ]
       },
       "rewi:vocabulary": "observation-types"
     },
@@ -89,19 +98,41 @@
       "name": "quantityType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "individuals",
+          "featureCount",
+          "percentCover",
+          "interceptHits",
+          "presence"
+        ]
       },
       "rewi:vocabulary": "quantity-types"
     },
     {
       "name": "lifeStage",
       "type": "string",
-      "rewi:vocabulary": "life-stages"
+      "rewi:vocabulary": "life-stages",
+      "constraints": {
+        "enum": [
+          "adult",
+          "subadult",
+          "juvenile",
+          "unknown"
+        ]
+      }
     },
     {
       "name": "sex",
       "type": "string",
-      "rewi:vocabulary": "sexes"
+      "rewi:vocabulary": "sexes",
+      "constraints": {
+        "enum": [
+          "female",
+          "male",
+          "unknown"
+        ]
+      }
     },
     {
       "name": "observerID",

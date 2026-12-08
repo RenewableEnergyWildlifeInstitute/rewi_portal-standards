@@ -26,7 +26,16 @@
       "name": "managementRegime",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "mown",
+          "grazed",
+          "hayed",
+          "rowCropped",
+          "nativeManaged",
+          "minimalManagement",
+          "hardSurface"
+        ]
       },
       "rewi:vocabulary": "management-regimes"
     },
@@ -34,7 +43,13 @@
       "name": "seedMixType",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "native",
+          "nonNative",
+          "mixed",
+          "notSeeded"
+        ]
       },
       "rewi:vocabulary": "seed-mix-types"
     }

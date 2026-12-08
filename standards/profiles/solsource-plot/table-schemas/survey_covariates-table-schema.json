@@ -14,7 +14,15 @@
       "name": "variable",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "skyCover",
+          "windSpeed",
+          "airTemperature",
+          "relativeHumidity",
+          "wetBulbTemperatureSun",
+          "wetBulbTemperatureShade"
+        ]
       },
       "rewi:vocabulary": "covariate-variables"
     },
@@ -22,7 +30,13 @@
       "name": "statistic",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "mean",
+          "minimum",
+          "maximum",
+          "instantaneous"
+        ]
       },
       "rewi:vocabulary": "covariate-statistics"
     },
@@ -37,7 +51,13 @@
       "name": "unit",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "okta",
+          "m/s",
+          "degC",
+          "percent"
+        ]
       },
       "rewi:vocabulary": "covariate-units"
     },
@@ -45,7 +65,15 @@
       "name": "source",
       "type": "string",
       "constraints": {
-        "required": true
+        "required": true,
+        "enum": [
+          "inSituMeasurement",
+          "onSiteWeatherStation",
+          "nearestExternalStation",
+          "idwInterpolation",
+          "griddedProduct",
+          "microclimaticDownscaling"
+        ]
       },
       "rewi:vocabulary": "covariate-sources"
     }
