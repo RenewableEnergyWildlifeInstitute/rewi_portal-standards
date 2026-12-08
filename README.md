@@ -92,8 +92,8 @@ Pin a full commit SHA. There are no release tags yet; when there are, pin a tag 
 | --- | --- |
 | `config.yaml` | `BASE_URL` and component versions (set nowhere else) |
 | `requirements.txt` | pinned Python dependencies |
-| `core/` | core definitions, table schemas, vocabularies, rules, generated core profile, `CHANGELOG.md` |
-| `profiles/solsource-plot/` | plot definitions, `manifest.yaml`, table schemas, vocabularies, rules, generated profiles, example, tests, user guide, `CHANGELOG.md` |
+| `core/` | core definitions, table schemas, every vocabulary (shared by all profiles), rules, generated core profile, `CHANGELOG.md` |
+| `profiles/solsource-plot/` | plot definitions, `manifest.yaml`, table schemas, rules, generated profiles, example, tests, user guide, `CHANGELOG.md` |
 | `scripts/` | `build_all.py` (runs `build_enums.py` and `build_profiles.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (URL mapping) |
 | `vendor/datapackage-v2/` | offline copies of the Data Package v2 profiles |
 | `ci/standards-check.yml` | the CI workflow, not yet active (see [CI](#ci)) |

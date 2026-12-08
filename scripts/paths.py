@@ -47,7 +47,6 @@ _MAPPING = [
     (os.path.join(PLOT, 'profile'), PLOT_PREFIX),
     (os.path.join(PLOT, 'definitions'), PLOT_PREFIX),
     (os.path.join(PLOT, 'table-schemas'), PLOT_PREFIX + 'table-schemas/'),
-    (os.path.join(PLOT, 'vocabularies'), PLOT_PREFIX + 'vocabularies/'),
     (os.path.join(PLOT, 'rules'), PLOT_PREFIX + 'rules/'),
 ]
 

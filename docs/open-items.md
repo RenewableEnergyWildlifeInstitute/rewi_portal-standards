@@ -9,7 +9,7 @@ Other differences from the build plan are listed in
 | themes | The keyword-theme list. Until it exists, `keyword-themes.csv` has headers only and `themes` has no enum. | `core/vocabularies/keyword-themes.csv` |
 | species-groups | Species groups and their members; SKOS output for them. | `core/vocabularies/species-group*.csv` |
 | sensitive-taxa | The list of taxa whose exact locations must not be published. REWI scientists maintain it; until it has rows, nothing is coarsened for being sensitive. One row per taxon: `scientificName`, `taxonRank` (`species`, `subspecies` or `genus`; a genus covers every species in it), `reason`, `status` (`active` or `deprecated`), `addedInVersion`. | `core/vocabularies/sensitive-taxa.csv` |
-| behaviors | The behaviors list is a starter list; confirm it. | `profiles/solsource-plot/vocabularies/behaviors.csv` |
+| behaviors | The behaviors list is a starter list; confirm it. | `core/vocabularies/behaviors.csv` |
 | definition | Vocabulary definitions the plan did not give. | every vocabulary marked `TODO(definition)` |
 | release-hosting | Publish releases at `BASE_URL` (GitHub Pages or other); `release.yml`; `build_site.py`; dry-run release. `BASE_URL` is an identifier until then. | `config.yaml` |
 | zenodo | Archive releases and add the DOI to `CITATION.cff`. | `CITATION.cff` |

@@ -3,11 +3,11 @@
 ## Components
 
 - **REWI core** (`core/`): shared definitions, the `sites`, `site_facilities` and `taxa`
-  table schemas, core vocabularies and rules. The core profile requires the package
+  table schemas, every vocabulary (shared by all profiles) and rules. The core profile requires the package
   metadata every REWI package carries.
 - **SolSource Established Plot** (`profiles/solsource-plot/`): the protocol definition,
-  nine plot table schemas, the `location_geometries` GeoJSON resource, plot vocabularies
-  and rules. Its profile is `allOf` the Data Package v2 profile, the core profile, and the
+  nine plot table schemas, the `location_geometries` GeoJSON resource
+  and rules. Its vocabularies live in `core/vocabularies/`. Its profile is `allOf` the Data Package v2 profile, the core profile, and the
   plot shape.
 
 Profiles and definitions describe shape only. Every condition ("required when", "must
@@ -41,7 +41,6 @@ component's version). `scripts/paths.py` holds this table; no other file hardcod
 | `profiles/solsource-plot/profile/solsource-plot-profile.json` | `profiles/solsource-plot/{v}/solsource-plot-profile.json` |
 | `profiles/solsource-plot/definitions/plot-definitions.json` | `profiles/solsource-plot/{v}/plot-definitions.json` |
 | `profiles/solsource-plot/table-schemas/<resource>-table-schema.json` | `profiles/solsource-plot/{v}/table-schemas/<resource>-table-schema.json` |
-| `profiles/solsource-plot/vocabularies/<name>.csv` | `profiles/solsource-plot/{v}/vocabularies/<name>.csv` |
 | `profiles/solsource-plot/rules/plot-rules.yaml` | `profiles/solsource-plot/{v}/rules/plot-rules.yaml` |
 
 `BASE_URL` is not served yet (TODO(release-hosting)). The checks never fetch it: they map

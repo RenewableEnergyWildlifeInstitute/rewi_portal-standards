@@ -6,7 +6,7 @@ value of ``<name>.csv``, active and deprecated, in file order. A vocabulary
 with no values gets no ``enum`` at all, because an empty enum would reject
 every value (docs/open-items.md lists those TODOs).
 
-The profile's own vocabulary directory is searched first, then core's.
+Every vocabulary lives in ``core/vocabularies/``, shared by all profiles.
 """
 import csv
 import glob
@@ -57,9 +57,7 @@ def _table_schema(schema, dirs):
 
 
 def targets():
-    core_vocab = os.path.join(paths.CORE, 'vocabularies')
-    plot_vocab = os.path.join(paths.PLOT, 'vocabularies')
-    core_dirs, plot_dirs = [core_vocab], [plot_vocab, core_vocab]
+    core_dirs = plot_dirs = [os.path.join(paths.CORE, 'vocabularies')]
     out = [(paths.CORE_DEFINITIONS, _definitions, core_dirs),
            (paths.PLOT_DEFINITIONS, _definitions, plot_dirs)]
     for path in sorted(glob.glob(os.path.join(paths.CORE, 'table-schemas', '*.json'))):

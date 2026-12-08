@@ -4,7 +4,7 @@ about: Propose a new code for a REWI standards vocabulary
 labels: standards, vocabulary
 ---
 
-**Vocabulary file** (for example `profiles/solsource-plot/vocabularies/behaviors.csv`):
+**Vocabulary file** (for example `core/vocabularies/behaviors.csv`):
 
 **Value** (lowerCamelCase):
 
