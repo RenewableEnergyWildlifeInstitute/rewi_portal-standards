@@ -1,0 +1,323 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": null,
+  "title": "REWI core shared definitions",
+  "description": "Shapes shared by every REWI profile. Shape only: conditions live in rules/core-rules.yaml.",
+  "definitions": {
+    "contributor": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "givenName": {
+          "type": "string"
+        },
+        "familyName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "path": {
+          "type": "string",
+          "format": "uri",
+          "description": "A URI for the person, e.g. an ORCID."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "rewi:vocabulary": "contributor-roles"
+          }
+        },
+        "role": {
+          "type": "string",
+          "description": "Data Package v1 spelling, accepted for Camtrap DP packages."
+        },
+        "organization": {
+          "type": "string"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "name",
+        "path"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "rewi:vocabulary": "license-scopes"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "samplingDesign"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{2,100}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acronym": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "format": "uri"
+        },
+        "samplingDesign": {
+          "type": "string",
+          "rewi:vocabulary": "sampling-designs"
+        },
+        "individualAnimals": {
+          "type": "boolean"
+        }
+      }
+    },
+    "dateRange": {
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "position": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": [
+        {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "linearRing": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/definitions/position"
+      }
+    },
+    "geometry": {
+      "description": "GeoJSON geometry (RFC 7946, WGS84, longitude first).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "Point"
+            },
+            "coordinates": {
+              "$ref": "#/definitions/position"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "MultiPoint"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/position"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "LineString"
+            },
+            "coordinates": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/definitions/position"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "Polygon"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/linearRing"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "MultiPolygon"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/linearRing"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "taxon": {
+      "type": "object",
+      "required": [
+        "scientificName"
+      ],
+      "properties": {
+        "scientificName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taxonID": {
+          "type": "string"
+        },
+        "taxonRank": {
+          "type": "string",
+          "rewi:vocabulary": "taxon-ranks"
+        },
+        "kingdom": {
+          "type": "string"
+        },
+        "phylum": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "order": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "genus": {
+          "type": "string"
+        },
+        "vernacularNames": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z]{3}$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "relatedIdentifier": {
+      "type": "object",
+      "required": [
+        "relationType",
+        "relatedIdentifier",
+        "relatedIdentifierType"
+      ],
+      "properties": {
+        "relationType": {
+          "type": "string",
+          "rewi:vocabulary": "relation-types"
+        },
+        "relatedIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relatedIdentifierType": {
+          "type": "string",
+          "rewi:vocabulary": "related-identifier-types"
+        }
+      }
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "rewi:vocabulary": "keyword-themes"
+      }
+    }
+  }
+}
