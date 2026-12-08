@@ -1,0 +1,32 @@
+name: standards-check
+
+on:
+  pull_request:
+    paths: ["standards/**", ".github/workflows/standards-check.yml"]
+  push:
+    branches: [main]
+    paths: ["standards/**", ".github/workflows/standards-check.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: standards
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - frictionless: "5.18.0"   # the portal's version: must pass
+            experimental: false
+          - frictionless: "5.21.0"   # early warning for TODO(frictionless-upgrade)
+            experimental: true
+    continue-on-error: ${{ matrix.experimental }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install -r requirements.txt "frictionless==${{ matrix.frictionless }}"
+      - run: python scripts/build_all.py --check
+      - run: python scripts/check.py

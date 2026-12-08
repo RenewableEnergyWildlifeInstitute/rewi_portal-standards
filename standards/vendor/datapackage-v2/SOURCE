@@ -1,0 +1,10 @@
+Data Package v2 profiles, copied byte-for-byte so the checks run offline.
+
+Source:     https://datapackage.org/profiles/2.0/
+Retrieved:  2026-12-07
+License:    see https://datapackage.org/ for the licence of the Data Package standard.
+
+sha256
+a9ef0fc168b3402ae7aa7d22bbcb798e0db6b639e7ee15ff4aa177463cea7112  datapackage.json
+067d769b44b22178615620d37ac4e9f732cf0459c5540255cbba2480aa91c35a  dataresource.json
+a67779642acc7f51031d2e881166d31ef8dd90cd8a92c9ff8821d7a8821d0490  tableschema.json
