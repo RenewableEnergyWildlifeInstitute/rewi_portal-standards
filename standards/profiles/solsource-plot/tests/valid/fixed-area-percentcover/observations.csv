@@ -1,0 +1,2 @@
+observationID,surveyID,scientificName,observationType,quantity,quantityType,individualID,lifeStage,sex,behavior,distance_m,distanceUncertainty_m,distanceUncertaintyType,detectionIntervalStart_s,detectionIntervalEnd_s,detectedByPrimary,detectedBySecondary,observationComments
+VEG-OBS-1,VEG-001,Asclepias tuberosa,habitatFeature,12.5,percentCover,,,,,,,,,,,,

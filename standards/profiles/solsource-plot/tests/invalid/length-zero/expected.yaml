@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "locations"
+field: "length_m"
+note: "exclusiveMinimum"

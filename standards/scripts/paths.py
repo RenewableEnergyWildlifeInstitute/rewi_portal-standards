@@ -5,6 +5,7 @@ paths"). This module holds that mapping in both directions, so nothing else
 hardcodes a URL, and so the checks can resolve every ``$ref`` and schema URL
 to the files in this repository without touching the network.
 """
+import io
 import json
 import os
 
@@ -151,7 +152,13 @@ def offline_session():
             if path is None:
                 raise requests.ConnectionError('offline: refusing ' + request.url)
             with open(path, 'rb') as fh:
-                response._content = fh.read()
+                content = fh.read()
+            # frictionless reads ``response.raw`` (stream=True), requests
+            # reads ``_content``: provide both.
+            raw = io.BytesIO(content)
+            raw.decode_content = False
+            response.raw = raw
+            response._content = content
             response.status_code = 200
             response.headers['Content-Type'] = 'application/json'
             return response

@@ -1,0 +1,2 @@
+surveyID,locationID,eventStart,eventEnd,surveyStatus,detectionsRecorded,primaryObserverID,secondaryObserverIDs,proportionSearched,searchedArea_m2,areaReductionReason,surveyComments
+VEG-001,PLOT-01,2024-07-10T09:00:00-05:00,2024-07-10T09:40:00-05:00,completed,true,TECH-03,,1,,,
