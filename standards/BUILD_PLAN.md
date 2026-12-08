@@ -1,5 +1,14 @@
 # Build plan: REWI portal standards v1.0
 
+> **Historical document.** This is the plan `standards/` was first built from, kept as a
+> record; only this note was added. Parts of it changed during the build, and parts are
+> not built yet. Its section 1 instructions and section 2 questions are no longer live.
+> For the current state, read:
+>
+> - [docs/architecture.md](docs/architecture.md), including "Differences from the build plan";
+> - [docs/open-items.md](docs/open-items.md) for what is deferred;
+> - [README.md](README.md) for the layout and commands.
+
 This plan tells Claude Code how to build the `rewi-portal-standards` repository: the REWI core profile, the SolSource Established Plot profile v1.0.0, their table schemas, vocabularies, rules files, generated files, example, tests and automated checks. It is self-contained and reflects every decision in the review log and repository plan. Export this tab as Markdown and give it to Claude Code as `BUILD_PLAN.md`.
 
 ## 1. Instructions for Claude Code

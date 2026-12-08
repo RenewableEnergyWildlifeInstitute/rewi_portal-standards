@@ -1,6 +1,8 @@
 # Open items
 
 Every `TODO(<topic>)` in this directory, and the plan items deferred from the first build.
+Other differences from the build plan are listed in
+[architecture](architecture.md#differences-from-the-build-plan).
 
 | Topic | What is open | Where |
 | --- | --- | --- |

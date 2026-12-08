@@ -16,3 +16,11 @@ The core and each profile are versioned separately with semantic versions, set i
   released plot profile; the plot profile adopts it in its own next release.
 - Portals pin a release (a commit or tag) and record it. A portal that locks a dataset to
   a package type needs a new type key for a major release.
+
+## Current state
+
+Nothing has been released. Both components are at 1.0.0 (unreleased), no tags exist, and
+there is no release workflow yet (`release-hosting` in [open items](open-items.md)).
+Until the first release, consumers pin a full commit SHA. How the REWI data portal pins
+and copies the files is in the
+[root README](../../README.md#how-the-rewi-data-portal-uses-this-repository).

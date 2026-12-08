@@ -81,7 +81,27 @@ ckanext-validation fork it uses), so this repository pins the same version.
 
 ## Tests
 
-`check.py` runs every check in build plan 9.2 with the network refused. The invalid test
+`check.py` runs every check in build plan 9.2 except the optional R smoke test, with the
+network refused. The invalid test
 packages each fail for one reason, named in `expected.yaml`. `eiaPlantCode` values are not
 allowed in examples or tests, except the reserved fictional code `999999` used by the
 duplicate-key test.
+
+## Differences from the build plan
+
+[`BUILD_PLAN.md`](../BUILD_PLAN.md) is the plan this directory was built from. It is kept
+as a record and is not updated. Where the build differs from it, this list and
+[open items](open-items.md) are current.
+
+| Plan | What was built | Why |
+| --- | --- | --- |
+| A separate repository, `rewi-portal-standards` | `standards/` in the ckanext-rewi_schemas repository, on branch `solsource-plot-profile` | Decided at build time |
+| Python 3.11+, frictionless-py 5.21.x | frictionless-py 5.18.0; CI runs Python 3.10 | Match the portal (see "Portal compatibility") |
+| `exclusiveMinimum: 0` in table schemas | `minimum: 0` plus `"rewi:exclusiveMinimum": 0`, enforced by `checks.py` | frictionless 5.18 rejects the native keyword |
+| D02 removed, `uniqueKeys` left to frictionless | D02 kept and enforced by the `unique_keys` check | frictionless does not enforce `uniqueKeys` |
+| Check 4 serves `build/` over a local HTTP session | `scripts/paths.py` maps every URL to a repository file; no server, no network | The checks run with the network refused |
+| No bundled profile | `solsource-plot-profile.bundled.json`, for portals | Lets a portal validate offline with no URL mapping |
+| `.github/workflows/check.yml` and `release.yml` | `ci/standards-check.yml`, not active; no release workflow | Pushing workflows needs the `workflow` token scope; release hosting is open |
+| `build_templates.py`, `build_docs.py`, `build_site.py`, `templates/`, `build/`, R smoke test | Not built | Deferred; see [open items](open-items.md) |
+| `openpyxl` in `requirements.txt` | Not included | Only the deferred Excel templates need it |
+| Section 2 decisions left open | The defaults: `$schema` and draft-07; `proportionSearched` (D15 removed); species groups and keyword themes as header-only TODOs; `BASE_URL` `https://standards.rewi.org/`; CC-BY-4.0 and MIT | Answers given at build time |
