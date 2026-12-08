@@ -19,6 +19,12 @@
 8. Examples and tests: emails only at example.org; no eiaPlantCode other than
    the reserved fictional 999999.
 9. Released version folders are unchanged (once a release exists).
+10. Excel workbooks: each example workbook, turned back into a package by
+    xlsx_to_package.py, passes step 6, reads the same rows as its source
+    example and has the same CSV text (up to trailing zeros in decimals),
+    also after typical Excel edits (real dates, TRUE/FALSE, padded text);
+    the blank template gives every required table's full header; Excel cell
+    values (1.0, dates, booleans) convert to the text the schemas expect.
 Also: the canonical profile (resolved from this repository) and the bundled
 profile (no REWI URL resolvable) report the same issues for every package.
 
@@ -29,16 +35,20 @@ import glob
 import json
 import os
 import re
+import shutil
 import socket
 import sys
+import tempfile
 
 import jsonschema
 import yaml
 
 import build_all
 import build_profiles
+import build_templates
 import checks as rewi_checks
 import paths
+import xlsx_to_package
 
 FAILURES = []
 
@@ -379,6 +389,139 @@ def check_released():
                         fail('{}: changed since release {}'.format(file_path, entry.get('tag')))
 
 
+# -- 10 -----------------------------------------------------------------------
+
+def _rows(directory):
+    """{resource: [row dicts]} as frictionless reads them (typed values)."""
+    from frictionless import Package, system
+    with system.use_context(http_session=paths.offline_session(), trusted=True):
+        package = Package(os.path.join(directory, 'datapackage.json'))
+        return {r.name: [row.to_dict() for row in r.read_rows()] for r in package.resources}
+
+
+def _trimmed_number(text):
+    """``-115.0040`` -> ``-115.004``; other text unchanged."""
+    if re.fullmatch(r'-?[0-9]+[.][0-9]+', text):
+        return text.rstrip('0').rstrip('.')
+    return text
+
+
+def _csv_differences(example, out):
+    """Cells whose CSV text differs from the example's, beyond trailing
+    zeros after a decimal point (``1.0`` for ``1`` is a difference)."""
+    diffs = []
+    for name in sorted(os.listdir(example)):
+        if not name.endswith('.csv'):
+            continue
+        want = list(csv.reader(open(os.path.join(example, name), encoding='utf-8', newline='')))
+        path = os.path.join(out, name)
+        have = list(csv.reader(open(path, encoding='utf-8', newline=''))) if os.path.isfile(path) else []
+        if len(want) != len(have):
+            diffs.append('{}: {} rows, expected {}'.format(name, len(have), len(want)))
+            continue
+        for r, (w_row, h_row) in enumerate(zip(want, have), 1):
+            for w, h in zip(w_row, h_row):
+                if h != w and h != _trimmed_number(w):
+                    diffs.append('{} row {}: {!r}, expected {!r}'.format(name, r, h, w))
+            if len(w_row) != len(h_row):
+                diffs.append('{} row {}: {} columns, expected {}'.format(name, r, len(h_row), len(w_row)))
+    return diffs
+
+
+def _excel_edits(source, target, tables):
+    """Copy of workbook ``source`` with the values Excel typically leaves
+    behind: real dates, booleans, padded text."""
+    import datetime
+    from openpyxl import load_workbook
+    wb = load_workbook(source)
+    for ws in wb.worksheets:
+        if ws.title not in tables:
+            continue
+        header = [c.value for c in ws[1]]
+        for row in ws.iter_rows(min_row=2):
+            for name, cell in zip(header, row):
+                value = cell.value
+                if value in ('true', 'false'):
+                    cell.value = value == 'true'
+                elif isinstance(value, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+                    cell.value = datetime.datetime.strptime(value, '%Y-%m-%d')
+                elif isinstance(value, str) and value:
+                    cell.value = '  {} '.format(value)
+    wb.save(target)
+
+
+def _cell_cases():
+    """xlsx_to_package.text on the values openpyxl hands back from Excel."""
+    import datetime
+    cases = [(None, 'string', ''), ('  TECH-01 ', 'string', 'TECH-01'), ('06071', 'string', '06071'),
+             (2.0, 'integer', '2'), (14.0, 'number', '14'), (0.1, 'number', '0.1'),
+             (1e-05, 'number', '0.00001'), (35.0021, 'number', '35.0021'), (True, 'boolean', 'true'),
+             (' FALSE', 'boolean', 'false'), (datetime.datetime(2023, 3, 2), 'date', '2023-03-02'),
+             (datetime.date(2023, 3, 2), 'date', '2023-03-02'),
+             (datetime.time(7, 30), 'string', '07:30:00'),
+             (datetime.datetime(2023, 3, 2, 7, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-8))),
+              'datetime', '2023-03-02T07:30:00-08:00')]
+    for value, kind, want in cases:
+        have = xlsx_to_package.text(value, {'type': kind}, 'case', [])
+        if have != want:
+            fail('xlsx_to_package.text({!r}, {}) is {!r}, expected {!r}'.format(value, kind, have, want))
+    warnings = []
+    xlsx_to_package.text(6071, {'type': 'string'}, 'case', warnings)
+    if not warnings:
+        fail('xlsx_to_package.text: a number in a text column must warn')
+    try:
+        xlsx_to_package.text(datetime.datetime(2023, 3, 2, 7, 30), {'type': 'datetime'}, 'case', [])
+        fail('xlsx_to_package.text: a date-time without offset must fail')
+    except xlsx_to_package.ConversionError:
+        pass
+
+
+def check_workbooks():
+    _cell_cases()
+    for directory in build_templates.profile_dirs():
+        profile = build_templates.Profile(directory)
+        tmp = tempfile.mkdtemp(prefix='rewi-xlsx-')
+        try:
+            blank = os.path.join(tmp, 'blank')
+            try:
+                xlsx_to_package.convert(build_templates.template_path(profile), blank)
+            except xlsx_to_package.ConversionError as exc:
+                fail('{}: {}'.format(rel(build_templates.template_path(profile)), exc))
+            else:
+                for table in profile.tables:
+                    if not table.required:
+                        continue
+                    with open(os.path.join(blank, table.path), encoding='utf-8') as fh:
+                        if next(csv.reader(fh)) != [f['name'] for f in table.fields]:
+                            fail('{}: blank {} header differs from its schema'.format(
+                                rel(directory), table.name))
+            for example in profile.examples:
+                workbook = build_templates.example_path(profile, example)
+                edited = os.path.join(tmp, 'edited.xlsx')
+                _excel_edits(workbook, edited, {t.name for t in profile.tables})
+                want = _rows(example)
+                for label, source in (('as built', workbook), ('after Excel edits', edited)):
+                    out = os.path.join(tmp, label.replace(' ', '-'))
+                    try:
+                        xlsx_to_package.convert(source, out,
+                                                os.path.join(example, 'datapackage.json'))
+                    except xlsx_to_package.ConversionError as exc:
+                        fail('{} ({}): {}'.format(rel(workbook), label, exc))
+                        continue
+                    doc = paths.load_json(os.path.join(out, 'datapackage.json'))
+                    for path, validator, message in sorted(profile_errors(
+                            doc, profile_for(doc) or paths.PLOT_PROFILE, paths.offline_registry())):
+                        fail('{} ({}): profile: {}'.format(rel(workbook), label, message[:200]))
+                    for kind, resource, field, note, message in frictionless_errors(out):
+                        fail('{} ({}): {} {}'.format(rel(workbook), label, kind, message[:200]))
+                    for diff in _csv_differences(example, out)[:5]:
+                        fail('{} ({}): {}'.format(rel(workbook), label, diff))
+                    if _rows(out) != want:
+                        fail('{} ({}): rows differ from {}'.format(rel(workbook), label, rel(example)))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     socket.socket.connect = _refuse_network
     steps = [('1 parse and meta-validate', check_parse_and_meta),
@@ -388,7 +531,8 @@ def main():
              ('5 vocabularies', check_vocabularies),
              ('6/7 packages', check_packages),
              ('8 privacy', check_privacy),
-             ('9 released files', check_released)]
+             ('9 released files', check_released),
+             ('10 workbook round trip', check_workbooks)]
     for title, step in steps:
         before = len(FAILURES)
         step()

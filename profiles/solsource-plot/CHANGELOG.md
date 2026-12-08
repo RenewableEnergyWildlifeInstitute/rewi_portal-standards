@@ -10,3 +10,8 @@
 - `surveys` gains the search-effort fields `searchDuration_min` (active minutes, greater
   than zero) and `observerCount`; rule R15 keeps them consistent with the survey times and
   observer codes. The user guide's "Search effort" section defines a survey's effort.
+- Excel data-entry workbooks, generated from the schemas: `templates/solsource-plot-template.xlsx`
+  (blank: start sheet, one sheet per table with dropdowns and checks, field guide,
+  vocabularies, rules) and `templates/solsource-plot-example-tortoise.xlsx` (the example,
+  filled). `scripts/xlsx_to_package.py` turns a filled workbook into a package. No schema
+  changes.

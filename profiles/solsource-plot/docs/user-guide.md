@@ -14,6 +14,65 @@ required tables are `sites`, `taxa`, `locations`, `surveys` and `observations`. 
 dictionary for every column is in the table schemas under `table-schemas/` (and in
 `core/table-schemas/` for `sites`, `site_facilities` and `taxa`).
 
+## Excel templates
+
+Teams that enter data in a spreadsheet can start from the workbooks in `templates/`:
+
+| File | What it is |
+| --- | --- |
+| `solsource-plot-template.xlsx` | Blank template: one sheet per table, ready to fill in |
+| `solsource-plot-example-tortoise.xlsx` | The same workbook filled with `examples/example-tortoise/`, as a worked example (fictional data) |
+
+They are generated from the table schemas, vocabularies and rules, so they always match
+this version of the profile. Do not edit the layout; take a fresh copy for each dataset.
+
+**What is in the workbook.**
+
+- **Start here:** what the package is, the order to fill the tables in, how they link,
+  how to export, and a colour legend. It names the profile and core versions the
+  workbook was built from.
+- **One sheet per table**, in the order to fill them (`sites` first, `observations`
+  near the end). Row 1 holds the exact column names: do not change, reorder or delete
+  them. Dark blue headers are required columns, light blue optional; a red underline marks
+  the table's identifier. Hover over a header for its description, type, units, allowed
+  values and an example.
+- **Field guide:** every column of every table in one list (filterable).
+- **Vocabularies:** every allowed value of every coded column, with its meaning.
+- **Rules:** the conditions that tie columns and tables together (for example "fill in
+  `eiaPlantCode` only when `eiaStatus` is `assigned`"). Most are not yet checked by
+  software, so check them by hand.
+
+**What Excel checks as you type.** Coded columns have a dropdown and refuse other values.
+Link columns (for example `surveys.locationID`) offer the identifiers already entered in
+the parent table and warn about others, so fill the parent table first. Number columns
+refuse text and values out of range (including 0 where a value must be greater than 0).
+`true`/`false` columns offer those two words. Date and date-time columns refuse text in
+the wrong shape, including a time ending in `Z`. Excel does not check pasted values, does
+not know which columns are required, and does not check the rules, so always validate after
+export.
+
+**Export.** Either:
+
+1. With Python and this repository (recommended):
+
+   ```
+   python scripts/xlsx_to_package.py my-data.xlsx my-package/ --descriptor my-datapackage.json
+   ```
+
+   This writes one CSV per table that has rows (and every required table, even if empty),
+   with every column, and `my-package/datapackage.json` with the metadata from
+   `--descriptor` and the resources list rebuilt for you. It writes whole numbers without
+   `.0`, dates as `YYYY-MM-DD`, `true`/`false` in lower case, and trims spaces; it stops
+   with a message for a renamed column, a value under no header, an Excel error such as
+   `#N/A`, or a date-time without a UTC offset. Without `--descriptor` it copies the
+   example's metadata and says so: replace it before you submit.
+2. In Excel only: for each table sheet, File → Save As → **CSV UTF-8 (Comma delimited)**,
+   named exactly as the sheet (for example `surveys.csv`). Excel saves only the sheet that
+   is open. Keep every column, even empty ones: the portal rejects a CSV that is missing a
+   column. Leave out optional tables with no rows.
+
+Then validate the package before you submit it.
+
 ## observations or opportunistic_observations?
 
 - **`observations`**: anything detected *during a survey* and recorded under the protocol,
@@ -90,7 +149,8 @@ in `locations` are required, optional or blank depending on the protocol's
   Never use `Z` (rule R02), and use the offset in force that day (daylight saving time).
 - Dates are `YYYY-MM-DD`.
 - In Excel, format every date and time column as **Text** before typing or pasting, or
-  Excel will convert the values and the file will fail validation.
+  Excel will convert the values and the file will fail validation. The
+  [Excel templates](#excel-templates) already do this.
 
 ## Blank versus unknown
 

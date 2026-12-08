@@ -13,7 +13,7 @@ Other differences from the build plan are listed in
 | definition | Vocabulary definitions the plan did not give. | every vocabulary marked `TODO(definition)` |
 | release-hosting | Publish releases at `BASE_URL` (GitHub Pages or other); `release.yml`; `build_site.py`; dry-run release. `BASE_URL` is an identifier until then. | `config.yaml` |
 | zenodo | Archive releases and add the DOI to `CITATION.cff`. | `CITATION.cff` |
-| templates | `build_templates.py`: one Excel workbook per area-type group (plan 9.1). | |
+| templates | One workbook per profile is built. Not done from plan 9.1: per-area-type-group workbooks with the columns rules D06, D14 and D19 forbid hidden. LibreOffice and Excel opening is checked by hand, not in `check.py`. | `scripts/build_templates.py` |
 | data-dictionary | `build_docs.py`: `data-dictionary.md` per profile. | |
 | r-smoke-test | Read each example with the R frictionless package. | |
 | frictionless-upgrade | Move to frictionless 5.21+ together with the REWI portal. CI already runs 5.21 as a non-blocking job. | `requirements.txt` |

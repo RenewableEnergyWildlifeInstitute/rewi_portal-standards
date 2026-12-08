@@ -22,9 +22,44 @@ rules engine.
 | `table-schemas/*.json` (except `constraints.enum`) | `constraints.enum` in table schemas |
 | `vocabularies/*.csv` | `core/profile/rewi-core-profile.json` |
 | `manifest.yaml`, `config.yaml` | `profile/solsource-plot-profile.json` and `.bundled.json` |
+| all of the above, `rules/*.yaml`, `examples/` | `templates/*.xlsx` (Excel data-entry workbooks) |
 
 `scripts/build_all.py` regenerates everything; `scripts/check.py` fails when a generated
 file is stale.
+
+## Excel templates
+
+`scripts/build_templates.py` writes, for every profile directory with a `manifest.yaml`,
+`templates/<profile>-template.xlsx` and one filled `templates/<profile>-<example>.xlsx`
+per package in `examples/`. It reads only the bundled profile (resource names, paths and
+schema URLs), the manifest (required tables), the table schemas, `core/vocabularies/` and
+the rules files, so a new profile gets workbooks with no code change.
+
+- **Sheets:** `Start here`; one sheet per table, parents before children (from the foreign
+  keys), header row = the exact field names; `Field guide`; `Vocabularies`; `Rules`; and a
+  hidden, protected `Lists` sheet holding the dropdown values as named ranges.
+- **What Excel enforces** (as you type, not on paste): vocabulary dropdowns (active values
+  only); a dropdown of identifiers already entered in the parent table for single-column
+  foreign keys (warning only); whole/decimal number ranges including minimum, maximum and
+  "greater than" for `rewi:exclusiveMinimum`; `true`/`false`; the shape of dates
+  (`YYYY-MM-DD`) and date-times (`YYYY-MM-DDThh:mm:ss±hh:mm`, so no `Z`). Text, date,
+  date-time and boolean columns are formatted as Text, so Excel keeps leading zeros and
+  does not convert dates.
+- **What is only documented** (header notes, Field guide, Rules): required columns
+  (marked by colour; Excel cannot require a cell), patterns, uniqueness and primary or
+  unique keys, every rule in the rules files.
+- **Reproducible output.** openpyxl stamps the current time; the build writes fixed
+  document dates and fixed zip entry times instead, so a rebuild gives identical bytes
+  with the same openpyxl and zlib. The standards commit is not written into the workbook
+  (a committed file cannot name its own commit): `Start here` shows the component
+  versions and a fingerprint of the sources. `build_all.py --check` compares workbooks
+  by the content of their zip entries, not by bytes, so a different zlib build does not
+  make a current workbook look stale.
+- **Back to a package.** `scripts/xlsx_to_package.py` writes one CSV per table with every
+  schema column (frictionless matches fields exactly), whole numbers without `.0`, Excel
+  dates as ISO text, trimmed text, and a `datapackage.json` whose metadata comes from
+  `--descriptor` and whose resources are rebuilt from the profile. `check.py` (step 10)
+  turns each example workbook back into a package and validates it like the examples.
 
 ## Published paths
 
@@ -81,7 +116,7 @@ ckanext-validation fork it uses), so this repository pins the same version.
 ## Tests
 
 `check.py` runs every check in build plan 9.2 except the optional R smoke test, with the
-network refused. The invalid test
+network refused, and a workbook round trip (step 10, see [Excel templates](#excel-templates)). The invalid test
 packages each fail for one reason, named in `expected.yaml`. `eiaPlantCode` values are not
 allowed in examples or tests, except the reserved fictional code `999999` used by the
 duplicate-key test.
@@ -101,6 +136,6 @@ as a record and is not updated. Where the build differs from it, this list and
 | Check 4 serves `build/` over a local HTTP session | `scripts/paths.py` maps every URL to a repository file; no server, no network | The checks run with the network refused |
 | No bundled profile | `solsource-plot-profile.bundled.json`, for portals | Lets a portal validate offline with no URL mapping |
 | `.github/workflows/check.yml` and `release.yml` | `ci/standards-check.yml`, not active; no release workflow | Pushing workflows needs the `workflow` token scope; release hosting is open |
-| `build_templates.py`, `build_docs.py`, `build_site.py`, `templates/`, `build/`, R smoke test | Not built | Deferred; see [open items](open-items.md) |
-| `openpyxl` in `requirements.txt` | Not included | Only the deferred Excel templates need it |
+| `build_docs.py`, `build_site.py`, `build/`, R smoke test | Not built | Deferred; see [open items](open-items.md) |
+| Three workbooks, one per area-type group, with forbidden columns hidden; a `Lookups` sheet; no package metadata in the workbook | One workbook per profile with every column; a hidden `Lists` sheet; plus a filled example workbook and `xlsx_to_package.py`. Metadata still comes from outside the workbook (`--descriptor`, or the portal form) | Asked for per profile; per-group variants are open (see [open items](open-items.md), `templates`) |
 | Section 2 decisions left open | The defaults: `$schema` and draft-07; `proportionSearched` (D15 removed); species groups and keyword themes as header-only TODOs; `BASE_URL` `https://standards.rewi.org/`; CC-BY-4.0 and MIT | Answers given at build time |

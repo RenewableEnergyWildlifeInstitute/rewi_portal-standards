@@ -18,7 +18,11 @@ using one of its templates:
 2. Edit only source files: definitions, table schemas, vocabularies, rules, manifest,
    `config.yaml`. The list of sources and generated files is in
    [architecture](docs/architecture.md#sources-and-generated-files).
-3. Run `python scripts/build_all.py` and commit the regenerated files.
+3. Run `python scripts/build_all.py` and commit the regenerated files. These include the
+   Excel workbooks in `profiles/*/templates/`: they are built from the table schemas,
+   vocabularies and rules, so never edit them in Excel. To change a workbook, change its
+   sources (or `scripts/build_templates.py`) and rebuild. A schema or vocabulary change
+   always changes the workbooks; commit them with it.
 4. Run `python scripts/check.py`. CI is not active yet (see [README](README.md#ci)), so
    this local run is the only check.
 5. Add a line to the component's `CHANGELOG.md` under the next version.
