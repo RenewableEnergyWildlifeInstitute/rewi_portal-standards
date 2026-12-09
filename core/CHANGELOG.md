@@ -8,6 +8,13 @@
 - `vocabularies/sensitive-taxa.csv`: taxa whose exact locations must not be published
   (headers only until REWI scientists fill it). A portal uses it to refuse exact study
   areas for datasets that name one.
+- Field documentation for data entry: every field of `sites`, `site_facilities` and
+  `taxa` has a description (what it is, how to record it, when to leave it blank, the
+  rules that apply), and every measured field states its unit in the new field property
+  `"rewi:unit"` (`m`, `acres`, `MW AC`, `decimal degrees (WGS84)`). `check.py` requires
+  `rewi:unit` on number fields and on fields whose names carry a unit suffix. Vocabulary
+  definitions filled in where the meaning is clear; the rest are listed in
+  `docs/open-items.md`. No field names, types or constraints changed.
 - Every vocabulary now lives in `core/vocabularies/`, shared by all profiles: the
   SolSource plot vocabularies moved here from `profiles/solsource-plot/vocabularies/`
   (names and values unchanged).

@@ -143,6 +143,17 @@ in `locations` are required, optional or blank depending on the protocol's
 | shape | blank | blank | blank | blank | blank | required | optional |
 | designArea_m2 | required | blank | required | required | blank | required | blank |
 
+## Units
+
+Every measured column states its unit in its description and in `"rewi:unit"` in the
+table schema (the "Unit" line of the header note in the workbooks). A unit suffix in a
+column name gives the unit: `_m` metres, `_m2` square metres, `_s` seconds, `_min` minutes,
+`_acres` acres, `MW_AC` megawatts AC. Coordinates are decimal degrees in WGS84 (EPSG:4326).
+`proportionSearched` and `panelDensity` are proportions from 0 to 1;
+`location_habitats.percentCover` is a percent from 0 to 100. The unit of
+`survey_covariates.value` is in its `unit` column, and the unit of `quantity` is set by
+`quantityType`.
+
 ## Times and dates
 
 - Times are **local time with a UTC offset**, for example `2023-03-02T07:30:00-08:00`.

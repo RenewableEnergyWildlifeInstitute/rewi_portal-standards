@@ -10,6 +10,17 @@
   and rules. Its vocabularies live in `core/vocabularies/`. Its profile is `allOf` the Data Package v2 profile, the core profile, and the
   plot shape.
 
+Every table-schema field has a `description` written for the people who enter data:
+what the value is, how to record it, when to leave it blank, and the rules that tie it to
+other columns. Every measured field carries its unit in the field property
+`"rewi:unit"` (words a field crew reads, e.g. `m`, `m²`, `minutes`, `MW AC`,
+`decimal degrees (WGS84)`, `proportion 0–1`, `percent 0–100`). frictionless and the Table
+Schema profile accept extra field properties, as they do `rewi:exclusiveMinimum`.
+`check.py` requires `rewi:unit` on every `number` field and on every field whose name ends
+in a unit suffix (`_m` → `m`, `_m2` → `m²`, `_s` → `seconds`, `_min` → `minutes`,
+`_acres` → `acres`, `MW_AC` → `MW AC`) or is `latitude`/`longitude`, with exactly that
+unit, so a name and its unit cannot drift apart.
+
 Profiles and definitions describe shape only. Every condition ("required when", "must
 match", "sums to") lives in a rules file, which documents it for people and for a future
 rules engine.
@@ -45,6 +56,10 @@ the rules files, so a new profile gets workbooks with no code change.
   (`YYYY-MM-DD`) and date-times (`YYYY-MM-DDThh:mm:ss±hh:mm`, so no `Z`). Text, date,
   date-time and boolean columns are formatted as Text, so Excel keeps leading zeros and
   does not convert dates.
+- **Header notes** (hover over a column name) show, in order: the name, the description,
+  the unit (`rewi:unit`), the type, required or optional, the allowed range or pattern, the
+  vocabulary values (listed when short) and its name, primary/unique keys and links, and
+  an example. Each comment box is sized from its wrapped text so nothing is clipped.
 - **What is only documented** (header notes, Field guide, Rules): required columns
   (marked by colour; Excel cannot require a cell), patterns, uniqueness and primary or
   unique keys, every rule in the rules files.

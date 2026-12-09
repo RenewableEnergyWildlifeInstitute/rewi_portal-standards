@@ -9,7 +9,10 @@
 3. Lint: no if/then/else/dependencies/not in profiles or definitions;
    ``contains`` only to require a named resource; nothing beside a ``$ref``;
    no native ``exclusiveMinimum`` in table schemas; self-references use
-   ``"resource": ""``; the bundled copies equal their sources.
+   ``"resource": ""``; every number field, and every field whose name ends in
+   a unit suffix (``_m``, ``_m2``, ``_s``, ``_min``, ``_acres``, ``MW_AC``)
+   or is latitude/longitude, has the matching ``"rewi:unit"``; the bundled
+   copies equal their sources.
 4. Every ``$ref`` and schema URL resolves to a file in this repository.
 5. Vocabulary CSVs have the required columns and no duplicate values; no value
    of the last release has gone (once a release exists).
@@ -152,6 +155,43 @@ def _schema_keys(path):
     return not (len(path) >= 2 and path[-2] in SCHEMA_MAPS)
 
 
+#: Units fixed by a field-name suffix (longest suffix first) or by the whole
+#: name. A field matching one must carry exactly this "rewi:unit", so a name
+#: and its documented unit cannot drift apart.
+UNIT_SUFFIXES = [('_m2', 'm²'), ('_m', 'm'), ('_s', 'seconds'), ('_min', 'minutes'),
+                 ('_acres', 'acres'), ('MW_AC', 'MW AC')]
+UNIT_NAMES = {'latitude': 'decimal degrees (WGS84)', 'longitude': 'decimal degrees (WGS84)'}
+
+
+def expected_unit(name):
+    if name in UNIT_NAMES:
+        return UNIT_NAMES[name]
+    for suffix, text in UNIT_SUFFIXES:
+        if name.endswith(suffix):
+            return text
+    return None
+
+
+def _lint_unit(path, field):
+    """Every number field, and every field whose name implies a unit, states
+    its unit in "rewi:unit" (a non-empty string); only numeric fields have one."""
+    name, unit = field['name'], field.get(build_templates.UNIT)
+    where = '{}: field {}'.format(rel(path), name)
+    if 'unit' in field:
+        fail('{} has a "unit" property; use "{}"'.format(where, build_templates.UNIT))
+    if unit is not None and (not isinstance(unit, str) or not unit.strip()):
+        fail('{}: "{}" must be a non-empty string'.format(where, build_templates.UNIT))
+        return
+    if unit is not None and field.get('type') not in ('number', 'integer'):
+        fail('{} is not a number but has "{}"'.format(where, build_templates.UNIT))
+    want = expected_unit(name)
+    if want is not None and unit != want:
+        fail('{}: its name needs "{}": {!r}, found {!r}'.format(
+            where, build_templates.UNIT, want, unit))
+    elif unit is None and field.get('type') == 'number':
+        fail('{} is a number without "{}"'.format(where, build_templates.UNIT))
+
+
 def check_lint():
     for path in profiles_and_definitions():
         doc = paths.load_json(path)
@@ -172,6 +212,7 @@ def check_lint():
     for path in table_schemas():
         doc = paths.load_json(path)
         for field in doc.get('fields', []):
+            _lint_unit(path, field)
             if 'exclusiveMinimum' in field.get('constraints', {}):
                 fail('{}: field {} uses native exclusiveMinimum; use "rewi:exclusiveMinimum"'.format(
                     rel(path), field['name']))

@@ -15,3 +15,11 @@
   vocabularies, rules) and `templates/solsource-plot-example-tortoise.xlsx` (the example,
   filled). `scripts/xlsx_to_package.py` turns a filled workbook into a package. No schema
   changes.
+- Field documentation for data entry: every field of the nine plot tables has a description
+  (what it is, how to measure or record it, blank versus 0 or `unknown`, the rules that
+  apply), and every measured field states its unit in `"rewi:unit"` (e.g. `m`, `m²`,
+  `seconds`, `minutes`, `people`, `proportion 0–1`, `percent 0–100`). The workbook header
+  notes now read: description, unit, type, required, allowed values, vocabulary values,
+  keys, example, in comment boxes sized to their text; the Field guide sheet follows the
+  same column order. The user guide gains a "Units" section. No field names, types or
+  constraints changed.

@@ -32,6 +32,7 @@ import json
 import os
 import re
 import sys
+import textwrap
 import zipfile
 
 import yaml
@@ -64,9 +65,18 @@ PROP_VERSION = 'rewi:profileVersion'
 #: TODO(rules-engine)); keep this in step with checks.py.
 CHECKED_RULES = {'D02', 'R14'}
 
-#: Units implied by a field-name suffix, used when a field has no unit.
-UNIT_SUFFIXES = [('_m2', 'square metres'), ('_m', 'metres'), ('_s', 'seconds'),
-                 ('_min', 'minutes'), ('_acres', 'acres'), ('MW_AC', 'megawatts (AC)')]
+#: The field property that holds a measured field's unit, in words a field
+#: crew reads (e.g. "m", "proportion 0–1"). ``scripts/check.py`` requires it
+#: on every number field and on every field whose name ends in a unit suffix.
+UNIT = 'rewi:unit'
+
+#: Header notes: wrap width in characters, and the comment box size in pixels.
+NOTE_WRAP = 60
+NOTE_WIDTH = 420
+NOTE_LINE_HEIGHT = 15
+#: A vocabulary's values are listed in the note when they fit in this many
+#: characters; longer lists point at the Vocabularies sheet only.
+NOTE_VALUES_MAX = 110
 
 TYPE_NAMES = {
     'string': 'text',
@@ -280,13 +290,7 @@ def range_name(prefix, name):
 # -- describing a field ---------------------------------------------------------
 
 def unit(field):
-    for key in ('unit', 'rewi:unit'):
-        if field.get(key):
-            return field[key]
-    for suffix, text in UNIT_SUFFIXES:
-        if field['name'].endswith(suffix):
-            return text
-    return ''
+    return field.get(UNIT) or ''
 
 
 def is_required(field):
@@ -352,23 +356,42 @@ def example_for(profile, table, field):
     return value or ''
 
 
+def vocabulary_text(field):
+    name = field.get('rewi:vocabulary')
+    if not name:
+        return ''
+    active = [r['value'] for r in vocabulary_rows(name) if r['status'] == 'active']
+    listed = ', '.join(active)
+    if len(listed) <= NOTE_VALUES_MAX:
+        return '{} (list "{}"; dropdown; meanings on the Vocabularies sheet)'.format(listed, name)
+    return '{} values in the list "{}" (dropdown; meanings on the Vocabularies sheet)'.format(
+        len(active), name)
+
+
 def note_text(profile, table, field):
+    """The header note: title, description, unit, type, required, allowed
+    values, vocabulary, key and links, example."""
     lines = [field['name'] + (' (' + field['title'] + ')' if field.get('title') else '')]
     if field.get('description'):
         lines.append(field['description'])
+    lines.append('')
+    if unit(field):
+        lines.append('Unit: ' + unit(field))
     lines.append('Type: ' + type_text(field))
-    lines.append('Required' if is_required(field) else 'Optional: leave blank when not recorded (unless a rule above requires it)')
-    for label, text in (('Units', unit(field)), ('Key', key_text(table, field)),
-                        ('Allowed', constraint_text(field))):
+    lines.append('Required: fill in on every row' if is_required(field) else
+                 'Optional: leave blank if not recorded (unless a rule above requires it)')
+    for label, text in (('Allowed', constraint_text(field)), ('Values', vocabulary_text(field)),
+                        ('Key', key_text(table, field)),
+                        ('Example', example_for(profile, table, field))):
         if text:
             lines.append('{}: {}'.format(label, text))
-    if field.get('rewi:vocabulary'):
-        lines.append('Values: from the list "{}" (dropdown; see Vocabularies sheet)'.format(
-            field['rewi:vocabulary']))
-    example = example_for(profile, table, field)
-    if example:
-        lines.append('Example: ' + example)
     return '\n'.join(lines)
+
+
+def note_size(note):
+    """(width, height) in pixels of a comment box that shows ``note`` unclipped."""
+    lines = sum(max(1, len(textwrap.wrap(line, NOTE_WRAP))) for line in note.split('\n'))
+    return NOTE_WIDTH, 24 + NOTE_LINE_HEIGHT * lines
 
 
 # -- validation -----------------------------------------------------------------
@@ -507,8 +530,7 @@ def _table_sheet(wb, profile, table, data, list_names, key_names):
             cell.border = KEY_BORDER
         note = note_text(profile, table, field)
         comment = Comment(note, 'REWI standards')
-        comment.width = 360
-        comment.height = 30 + 16 * sum(1 + len(line) // 55 for line in note.split('\n'))
+        comment.width, comment.height = note_size(note)
         cell.comment = comment
         column = ws.column_dimensions[letter]
         column.number_format = number_format(field)
@@ -720,18 +742,18 @@ def _start_sheet(ws, profile, example):
 
 
 def _guide_sheet(ws, profile):
-    header = ['Table', 'Field', 'Required', 'Type', 'Description', 'Units', 'Key',
-              'Allowed values / constraints', 'Vocabulary', 'Example']
+    header = ['Table', 'Field', 'Description', 'Unit', 'Type', 'Required',
+              'Allowed values / constraints', 'Vocabulary', 'Key', 'Example']
     rows = [header]
     for table in profile.tables:
         for field in table.fields:
             rows.append([table.name, field['name'] + (' (' + field['title'] + ')' if field.get('title') else ''),
-                         'required' if is_required(field) else 'optional', type_text(field),
-                         field.get('description', ''), unit(field), key_text(table, field),
+                         field.get('description', ''), unit(field), type_text(field),
+                         'required' if is_required(field) else 'optional',
                          constraint_text(field), field.get('rewi:vocabulary', ''),
-                         example_for(profile, table, field)])
+                         key_text(table, field), example_for(profile, table, field)])
     _write_rows(ws, rows, bold_first=True)
-    widths = [22, 26, 10, 22, 60, 14, 32, 40, 24, 26]
+    widths = [22, 26, 60, 18, 22, 10, 40, 24, 32, 26]
     _sheet_tail(ws, widths, len(rows))
 
 
