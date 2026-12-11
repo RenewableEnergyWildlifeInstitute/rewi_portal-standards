@@ -1,0 +1,2 @@
+surveyID,variable,statistic,value,unit,source,instrument
+MON-001,airTemperature,instantaneous,27.5,degC,onSiteWeatherStation,

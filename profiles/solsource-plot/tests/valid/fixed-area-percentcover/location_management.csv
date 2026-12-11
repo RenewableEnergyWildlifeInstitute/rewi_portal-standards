@@ -1,2 +1,2 @@
-locationID,validFrom,validTo,managementRegime,seedMixType
-PLOT-01,2022-01-01,,nativeManaged,native
+locationID,validFrom,validTo,managementMethods,mowingsPerYear,seedMixType
+PLOT-01,2022-01-01,,prescribedFire;mown,1,native

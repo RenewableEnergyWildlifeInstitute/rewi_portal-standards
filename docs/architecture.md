@@ -110,6 +110,12 @@ ckanext-validation fork it uses), so this repository pins the same version.
   needs it (they use `minimum: 1`). TODO(frictionless-exclusiveMinimum).
 - **`uniqueKeys`.** frictionless keeps but does not enforce Table Schema v2 `uniqueKeys`;
   the REWI `unique_keys` check does (rule D02). A combination with an empty cell is skipped.
+- **Several values in one cell (`rewi:separator`).** A vocabulary field that may hold more
+  than one value (e.g. `observations.behavior`, `flying;nectaring`) stays a `string` and
+  carries `"rewi:separator": ";"`. `build_enums.py` then writes a `constraints.pattern`
+  that accepts one or more vocabulary values joined by `;` with no spaces, instead of an
+  `enum`. The Table Schema `list` type is not used: frictionless 5.18 cannot check its
+  items against a vocabulary. The workbook keeps the dropdown but lets typed lists through.
 - **The checks** live in `scripts/checks.py`, which imports only frictionless and attrs, so
   a portal vendors it verbatim. frictionless 5.18 `Package.validate()` ignores its
   `checklist` argument, so apply the checks resource by resource, as `check.py` does.

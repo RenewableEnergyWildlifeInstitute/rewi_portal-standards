@@ -2,7 +2,10 @@
 
 A field or definition with ``"rewi:vocabulary": "<name>"`` gets
 ``constraints.enum`` (table schemas) or ``enum`` (definitions) listing every
-value of ``<name>.csv``, active and deprecated, in file order. A vocabulary
+value of ``<name>.csv``, active and deprecated, in file order. A table-schema
+field that also has ``"rewi:separator": ";"`` holds one or more values joined
+by that separator, so it gets an equivalent ``constraints.pattern`` instead of
+an enum. A vocabulary
 with no values gets no ``enum`` at all, because an empty enum would reject
 every value (docs/open-items.md lists those TODOs).
 
@@ -11,11 +14,19 @@ Every vocabulary lives in ``core/vocabularies/``, shared by all profiles.
 import csv
 import glob
 import os
+import re
 import sys
 
 import paths
 
 VOCAB = 'rewi:vocabulary'
+SEPARATOR = 'rewi:separator'
+
+
+def list_pattern(values, separator):
+    """Regex for one or more ``values`` joined by ``separator``, no spaces."""
+    one = '(' + '|'.join(re.escape(v) for v in values) + ')'
+    return '^{0}({1}{0})*$'.format(one, re.escape(separator))
 
 
 def vocabulary(name, dirs):
@@ -48,7 +59,12 @@ def _table_schema(schema, dirs):
         values = vocabulary(field[VOCAB], dirs)
         constraints = field.get('constraints', {})
         constraints.pop('enum', None)
-        if values:
+        separator = field.get(SEPARATOR)
+        if separator:
+            constraints.pop('pattern', None)
+            if values:
+                constraints['pattern'] = list_pattern(values, separator)
+        elif values:
             constraints['enum'] = values
         if constraints:
             field['constraints'] = constraints

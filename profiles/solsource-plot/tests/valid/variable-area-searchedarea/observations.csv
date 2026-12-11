@@ -1,2 +1,2 @@
 observationID,surveyID,scientificName,observationType,quantity,quantityType,individualID,lifeStage,sex,behavior,distance_m,distanceUncertainty_m,distanceUncertaintyType,detectionIntervalStart_s,detectionIntervalEnd_s,detectedByPrimary,detectedBySecondary,observationComments
-MON-OBS-1,MON-001,Danaus plexippus,individual,3,individuals,,,,nectaring,,,,,,,,
+MON-OBS-1,MON-001,Danaus plexippus,individual,3,individuals,,,,flying;nectaring,,,,,,,,

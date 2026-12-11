@@ -1,2 +1,4 @@
-surveyID,variable,statistic,value,unit,source
-MON-001,airTemperature,instantaneous,27.5,degC,onSiteWeatherStation
+surveyID,variable,statistic,value,unit,source,instrument
+MON-001,airTemperature,instantaneous,27.5,degC,onSiteWeatherStation,
+MON-001,globeTemperatureUnderPanels,instantaneous,31.5,degC,inSituMeasurement,Kestrel 5400
+MON-001,globeTemperatureBetweenRows,instantaneous,46.2,degC,inSituMeasurement,Kestrel 5400

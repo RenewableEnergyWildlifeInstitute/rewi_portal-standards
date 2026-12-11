@@ -329,7 +329,10 @@ def constraint_text(field):
     for key, word in (('minLength', 'at least {} characters'), ('maxLength', 'at most {} characters')):
         if key in c:
             parts.append(word.format(c[key]))
-    if 'pattern' in c:
+    if field.get('rewi:separator') and field.get('rewi:vocabulary'):
+        parts.append('one or more values from the list, separated by {} with no spaces'.format(
+            field['rewi:separator']))
+    elif 'pattern' in c:
         parts.append(PATTERN_TEXT.get(c['pattern'], 'must match the pattern ' + c['pattern']))
     if 'enum' in c and not field.get('rewi:vocabulary'):
         parts.append('one of: ' + ', '.join(map(str, c['enum'])))
@@ -450,6 +453,15 @@ def field_validation(table, field, cell, list_names, key_names):
     name = field['name']
     vocab = field.get('rewi:vocabulary')
     enum = field.get('constraints', {}).get('enum')
+    if vocab and vocab in list_names and field.get('rewi:separator'):
+        # Several values are allowed, which a list validation would reject:
+        # offer the dropdown, but only inform when the typed text is not one item.
+        sep = field['rewi:separator']
+        active = [r['value'] for r in vocabulary_rows(vocab) if r['status'] == 'active']
+        return _validation('list', 'Choose a value from the list, or type several separated by '
+                           '{} with no spaces, e.g. {} (see the Vocabularies sheet).'.format(
+                               sep, sep.join(active[:2])),
+                           style='information', formula1=list_names[vocab])
     if vocab and vocab in list_names:
         return _validation('list', 'Choose a value from the list (see the Vocabularies sheet).',
                            formula1=list_names[vocab])
