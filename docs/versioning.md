@@ -1,7 +1,7 @@
 # Versioning
 
 The core and each profile are versioned separately with semantic versions, set in
-`config.yaml` and released with tags `core-vX.Y.Z` and `solsource-plot-vX.Y.Z`.
+`config.yaml` and released with tags `core-vX.Y.Z` and `rewi-solar-observational-vX.Y.Z`.
 
 | Change | Version |
 | --- | --- |

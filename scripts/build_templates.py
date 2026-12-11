@@ -727,9 +727,29 @@ def _start_sheet(ws, profile, example):
          '.csv (e.g. surveys.csv). Excel saves only the active sheet. Keep every column. '
          'Then add the CSVs to your package with its datapackage.json, or upload them '
          'where your portal asks for them.', height=60)
-    para('Then validate the package (frictionless validate datapackage.json, and the portal\'s '
-         'checks) before you submit. The portal rejects a CSV that is missing any column.',
-         height=30)
+    # Validating datapackage.json does not work until BASE_URL is served, so
+    # describe what works today: table by table against the repository's
+    # schemas, or the portal (as docs/data-entry-workbook.md section 9 does).
+    def rel(table):
+        return os.path.relpath(paths.repo_path_for(table.schema_url),
+                               paths.ROOT).replace(os.sep, '/')
+    own = [t for t in profile.tables if not rel(t).startswith('core/')]
+    core = [t.name for t in profile.tables if rel(t).startswith('core/')]
+    sample = profile.table('surveys') if profile.table('surveys') in own else (own or profile.tables)[0]
+    para('Then check the package before you submit. Plain "frictionless validate '
+         'datapackage.json" does not work yet: the schema addresses in it ('
+         + paths.BASE_URL + '…) are identifiers that are not served yet. Until they are, '
+         'either upload to the REWI data portal, which checks each file and then the whole '
+         'package, or check each table against its schema in the standards repository, '
+         'for example: frictionless validate my-package/{} --schema {} --trusted'.format(
+             sample.path, rel(sample)), height=60)
+    core = ', '.join(core[:-1]) + ' and ' + core[-1] if len(core) > 1 else ''.join(core)
+    para(('{} {} their schemas in core/table-schemas/. '.format(
+        core, 'have' if ',' in core or ' and ' in core else 'has') if core else '')
+         + 'A table-by-table check covers columns, types, required values, codes, patterns '
+         'and ranges, but not the links between tables, unique combinations or "greater '
+         'than 0"; the portal checks those. The portal rejects a CSV that is missing any '
+         'column.', height=45)
     r += 1
     heading('Colour legend')
     legend = ws.cell(row=r, column=1, value='fieldName')

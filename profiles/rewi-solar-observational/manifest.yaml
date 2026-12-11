@@ -1,0 +1,18 @@
+# Resources of a REWI Solar Observational package (build plan 6.3).
+# schema_from: core | plot | none. The build turns this into the profile's resources
+# oneOf and the required-resource contains clauses.
+resources:
+  - {name: sites,                      path: sites.csv,                      schema_from: core, required: true}
+  - {name: site_facilities,            path: site_facilities.csv,            schema_from: core, required: false}  # rule D03
+  - {name: taxa,                       path: taxa.csv,                       schema_from: core, required: true}
+  - {name: locations,                  path: locations.csv,                  schema_from: plot, required: true}
+  - {name: location_groups,            path: location_groups.csv,            schema_from: plot, required: false}
+  - {name: location_habitats,          path: location_habitats.csv,          schema_from: plot, required: false}
+  - {name: location_facilities,        path: location_facilities.csv,        schema_from: plot, required: false}
+  - {name: location_management,        path: location_management.csv,        schema_from: plot, required: false}
+  - {name: surveys,                    path: surveys.csv,                    schema_from: plot, required: true}
+  - {name: survey_covariates,          path: survey_covariates.csv,          schema_from: plot, required: false}
+  - {name: observations,               path: observations.csv,               schema_from: plot, required: true}   # header only when nothing was detected
+  - {name: opportunistic_observations, path: opportunistic_observations.csv, schema_from: plot, required: false}
+  - {name: location_geometries,        path: location_geometries.geojson,    schema_from: none, required: false,
+     format: geojson, mediatype: application/geo+json}  # build plan 6.6; checks are rule D30

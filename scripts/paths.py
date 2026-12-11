@@ -13,7 +13,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = os.path.join(ROOT, 'core')
-PLOT = os.path.join(ROOT, 'profiles', 'solsource-plot')
+PLOT = os.path.join(ROOT, 'profiles', 'rewi-solar-observational')
 VENDOR_DP2 = os.path.join(ROOT, 'vendor', 'datapackage-v2')
 
 DP2_BASE = 'https://datapackage.org/profiles/2.0/'
@@ -34,7 +34,7 @@ CORE_VERSION = CFG['CORE_VERSION']
 PLOT_VERSION = CFG['PLOT_VERSION']
 
 CORE_PREFIX = 'core/{}/'.format(CORE_VERSION)
-PLOT_PREFIX = 'profiles/solsource-plot/{}/'.format(PLOT_VERSION)
+PLOT_PREFIX = 'profiles/rewi-solar-observational/{}/'.format(PLOT_VERSION)
 
 #: repository directory -> published path prefix (build plan section 10).
 #: Each entry: (repo dir, published prefix).
@@ -52,9 +52,9 @@ _MAPPING = [
 
 CORE_PROFILE = os.path.join(CORE, 'profile', 'rewi-core-profile.json')
 CORE_DEFINITIONS = os.path.join(CORE, 'definitions', 'rewi-definitions.json')
-PLOT_PROFILE = os.path.join(PLOT, 'profile', 'solsource-plot-profile.json')
+PLOT_PROFILE = os.path.join(PLOT, 'profile', 'rewi-solar-observational-profile.json')
 PLOT_BUNDLE = os.path.join(PLOT, 'profile',
-                           'solsource-plot-profile.bundled.json')
+                           'rewi-solar-observational-profile.bundled.json')
 PLOT_DEFINITIONS = os.path.join(PLOT, 'definitions', 'plot-definitions.json')
 PLOT_MANIFEST = os.path.join(PLOT, 'manifest.yaml')
 

@@ -5,7 +5,7 @@
 - **REWI core** (`core/`): shared definitions, the `sites`, `site_facilities` and `taxa`
   table schemas, every vocabulary (shared by all profiles) and rules. The core profile requires the package
   metadata every REWI package carries.
-- **SolSource Established Plot** (`profiles/solsource-plot/`): the protocol definition,
+- **REWI Solar Observational** (`profiles/rewi-solar-observational/`): the protocol definition,
   nine plot table schemas, the `location_geometries` GeoJSON resource
   and rules. Its vocabularies live in `core/vocabularies/`. Its profile is `allOf` the Data Package v2 profile, the core profile, and the
   plot shape.
@@ -32,7 +32,7 @@ rules engine.
 | `definitions/*.json` (except `$id` and `enum`) | `$id` and `enum` in definitions |
 | `table-schemas/*.json` (except `constraints.enum`) | `constraints.enum` in table schemas |
 | `vocabularies/*.csv` | `core/profile/rewi-core-profile.json` |
-| `manifest.yaml`, `config.yaml` | `profile/solsource-plot-profile.json` and `.bundled.json` |
+| `manifest.yaml`, `config.yaml` | `profile/rewi-solar-observational-profile.json` and `.bundled.json` |
 | all of the above, `rules/*.yaml`, `examples/` | `templates/*.xlsx` (Excel data-entry workbooks) |
 
 `scripts/build_all.py` regenerates everything; `scripts/check.py` fails when a generated
@@ -92,10 +92,10 @@ component's version). `scripts/paths.py` holds this table; no other file hardcod
 | `core/table-schemas/<resource>-table-schema.json` | `core/{v}/table-schemas/<resource>-table-schema.json` |
 | `core/vocabularies/<name>.csv` | `core/{v}/vocabularies/<name>.csv` |
 | `core/rules/core-rules.yaml` | `core/{v}/rules/core-rules.yaml` |
-| `profiles/solsource-plot/profile/solsource-plot-profile.json` | `profiles/solsource-plot/{v}/solsource-plot-profile.json` |
-| `profiles/solsource-plot/definitions/plot-definitions.json` | `profiles/solsource-plot/{v}/plot-definitions.json` |
-| `profiles/solsource-plot/table-schemas/<resource>-table-schema.json` | `profiles/solsource-plot/{v}/table-schemas/<resource>-table-schema.json` |
-| `profiles/solsource-plot/rules/plot-rules.yaml` | `profiles/solsource-plot/{v}/rules/plot-rules.yaml` |
+| `profiles/rewi-solar-observational/profile/rewi-solar-observational-profile.json` | `profiles/rewi-solar-observational/{v}/rewi-solar-observational-profile.json` |
+| `profiles/rewi-solar-observational/definitions/plot-definitions.json` | `profiles/rewi-solar-observational/{v}/plot-definitions.json` |
+| `profiles/rewi-solar-observational/table-schemas/<resource>-table-schema.json` | `profiles/rewi-solar-observational/{v}/table-schemas/<resource>-table-schema.json` |
+| `profiles/rewi-solar-observational/rules/plot-rules.yaml` | `profiles/rewi-solar-observational/{v}/rules/plot-rules.yaml` |
 
 `BASE_URL` is not served yet (TODO(release-hosting)). The checks never fetch it: they map
 these URLs to the repository files.
@@ -126,7 +126,7 @@ ckanext-validation fork it uses), so this repository pins the same version.
 - **Self-referencing foreign keys** say `"resource": ""` (`locations.parentLocationID`):
   the older tableschema library that ckanext-validation uses rejects a reference with no
   `resource` key.
-- **Bundled profile.** `solsource-plot-profile.bundled.json` is the canonical plot profile
+- **Bundled profile.** `rewi-solar-observational-profile.bundled.json` is the canonical plot profile
   plus verbatim copies of the core profile and both definitions files under
   `definitions`, each keeping its `$id`. A draft-07 validator resolves the absolute REWI
   refs to those copies, so a portal validates offline with no URL mapping. Only the Data
@@ -159,7 +159,7 @@ as a record and is not updated. Where the build differs from it, this list and
 | `exclusiveMinimum: 0` in table schemas | `minimum: 0` plus `"rewi:exclusiveMinimum": 0`, enforced by `checks.py` | frictionless 5.18 rejects the native keyword |
 | D02 removed, `uniqueKeys` left to frictionless | D02 kept and enforced by the `unique_keys` check | frictionless does not enforce `uniqueKeys` |
 | Check 4 serves `build/` over a local HTTP session | `scripts/paths.py` maps every URL to a repository file; no server, no network | The checks run with the network refused |
-| No bundled profile | `solsource-plot-profile.bundled.json`, for portals | Lets a portal validate offline with no URL mapping |
+| No bundled profile | `rewi-solar-observational-profile.bundled.json`, for portals | Lets a portal validate offline with no URL mapping |
 | `.github/workflows/check.yml` and `release.yml` | `ci/standards-check.yml`, not active; no release workflow | Pushing workflows needs the `workflow` token scope; release hosting is open |
 | `build_docs.py`, `build_site.py`, `build/`, R smoke test | Not built | Deferred; see [open items](open-items.md) |
 | Three workbooks, one per area-type group, with forbidden columns hidden; a `Lookups` sheet; no package metadata in the workbook | One workbook per profile with every column; a hidden `Lists` sheet; plus a filled example workbook and `xlsx_to_package.py`. Metadata still comes from outside the workbook (`--descriptor`, or the portal form) | Asked for per profile; per-group variants are open (see [open items](open-items.md), `templates`) |

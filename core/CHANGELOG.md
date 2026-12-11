@@ -16,7 +16,7 @@
   definitions filled in where the meaning is clear; the rest are listed in
   `docs/open-items.md`. No field names, types or constraints changed.
 - Every vocabulary now lives in `core/vocabularies/`, shared by all profiles: the
-  SolSource plot vocabularies moved here from `profiles/solsource-plot/vocabularies/`
+  plot profile vocabularies moved here from the profile's `vocabularies/` folder
   (names and values unchanged).
 - Vocabularies: every `TODO(definition)` is filled. `management-regimes` is replaced by
   `management-methods` (`mown`, `hayed`, `grazed`, `rowCropped`, `prescribedFire`,
@@ -30,3 +30,6 @@
   only).
 - `build_enums.py`: a field with `"rewi:separator"` gets a `pattern` of separator-joined
   vocabulary values instead of an `enum`.
+- The plot profile was renamed from "SolSource Established Plot" (`solsource-plot`) to
+  "REWI Solar Observational" (`rewi-solar-observational`) before its first release; core
+  files are unchanged except for text that names the profile.
