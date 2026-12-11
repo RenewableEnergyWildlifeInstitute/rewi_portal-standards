@@ -16,7 +16,7 @@ Other differences from the build plan are listed in
 | data-dictionary | `build_docs.py`: `data-dictionary.md` per profile. | |
 | r-smoke-test | Read each example with the R frictionless package. | |
 | frictionless-upgrade | Move to frictionless 5.21+ together with the REWI portal. CI already runs 5.21 as a non-blocking job. | `requirements.txt` |
-| frictionless-exclusiveMinimum | Switch `rewi:exclusiveMinimum` to the native keyword once per-resource validation runs in a v2 context. | table schemas |
+| frictionless-exclusiveMinimum | Switch `rewi:exclusiveMinimum` to the native keyword once per-resource validation runs in a v2 context. Checked 2026-12-11: frictionless 5.18 rejects the keyword in any schema; 5.21 enforces it only when the resource is validated inside a package whose `$schema` is Data Package v2, and a resource validated on its own (as the portal's per-file upload check does) fails with "requires datapackage v2", even with a v2 Table Schema `$schema`. Needs frictionless-upgrade first, then per-file validation run in a v2 package context; until then the portal's `exclusive_minimum` package check enforces it. | table schemas |
 | frictionless | Confirm frictionless-py validates a package that contains the non-tabular `location_geometries` resource without error (plan 6.6); no test package includes it yet. | |
 | rules-engine | A validator that executes the rules files. D02 and R14 are already enforced by `scripts/checks.py`; everything else (R01–R13, R15, R16, D03–D33, M01–M03, P01–P08) is documentation only. Note R02: the `%z` datetime format accepts `Z`, so only the rule rejects it. | `rules/*.yaml` |
 | project-sampling-design | Where the portal gets `project.samplingDesign` (rule P07). | `core/rules/core-rules.yaml` |
