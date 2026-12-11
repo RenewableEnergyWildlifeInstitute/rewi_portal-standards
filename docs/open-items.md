@@ -18,7 +18,7 @@ Other differences from the build plan are listed in
 | frictionless-upgrade | Move to frictionless 5.21+ together with the REWI portal. CI already runs 5.21 as a non-blocking job. | `requirements.txt` |
 | frictionless-exclusiveMinimum | Switch `rewi:exclusiveMinimum` to the native keyword once per-resource validation runs in a v2 context. | table schemas |
 | frictionless | Confirm frictionless-py validates a package that contains the non-tabular `location_geometries` resource without error (plan 6.6); no test package includes it yet. | |
-| rules-engine | A validator that executes the rules files. D02 and R14 are already enforced by `scripts/checks.py`; everything else (R01–R13, D03–D30, M01–M03, P01–P08) is documentation only. Note R02: the `%z` datetime format accepts `Z`, so only the rule rejects it. | `rules/*.yaml` |
+| rules-engine | A validator that executes the rules files. D02 and R14 are already enforced by `scripts/checks.py`; everything else (R01–R13, R15, R16, D03–D33, M01–M03, P01–P08) is documentation only. Note R02: the `%z` datetime format accepts `Z`, so only the rule rejects it. | `rules/*.yaml` |
 | project-sampling-design | Where the portal gets `project.samplingDesign` (rule P07). | `core/rules/core-rules.yaml` |
 | source | Rules carry `source: build plan 8.x`; replace with review references where they exist. | `rules/*.yaml` |
 | later profiles | Camtrap DP supplement, movement and fatality profiles. | |

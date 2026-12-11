@@ -6,8 +6,12 @@ facilities. Start from `examples/example-tortoise/` and change it to fit your st
 
 There is no command yet that checks your own package against every REWI rule:
 `scripts/check.py` checks only the packages in this repository. Plain `frictionless
-validate` catches most problems, but not the two described under "Values that must be
-greater than zero" below.
+validate` cannot check a whole package yet, because the schema URLs in it are not served
+(see `release-hosting` in [open items](../../../docs/open-items.md)); check each table
+against its schema file instead, as
+[Filling in the Excel workbook](data-entry-workbook.md#9-check-the-package) shows, or
+upload to the REWI data portal. Neither catches the two problems described under "Values
+that must be greater than zero" below, which the portal does check.
 
 A package is a folder (or zip) with a `datapackage.json` and one CSV per table. The
 required tables are `sites`, `taxa`, `locations`, `surveys` and `observations`. The data
@@ -25,53 +29,17 @@ Teams that enter data in a spreadsheet can start from the workbooks in `template
 
 They are generated from the table schemas, vocabularies and rules, so they always match
 this version of the profile. Do not edit the layout; take a fresh copy for each dataset.
+Each has a *Start here* sheet, one sheet per table (in the order to fill them), a *Field
+guide*, the *Vocabularies* with every allowed value and its meaning, and the *Rules*. Every
+column header carries a note with its description, unit, type and allowed values. Excel
+checks some values as you type (dropdowns, number ranges, the shape of dates), but not
+pasted values, required columns or the rules, so always validate after export.
+`scripts/xlsx_to_package.py` turns a filled workbook into a package.
 
-**What is in the workbook.**
-
-- **Start here:** what the package is, the order to fill the tables in, how they link,
-  how to export, and a colour legend. It names the profile and core versions the
-  workbook was built from.
-- **One sheet per table**, in the order to fill them (`sites` first, `observations`
-  near the end). Row 1 holds the exact column names: do not change, reorder or delete
-  them. Dark blue headers are required columns, light blue optional; a red underline marks
-  the table's identifier. Hover over a header for its description, type, units, allowed
-  values and an example.
-- **Field guide:** every column of every table in one list (filterable).
-- **Vocabularies:** every allowed value of every coded column, with its meaning.
-- **Rules:** the conditions that tie columns and tables together (for example "fill in
-  `eiaPlantCode` only when `eiaStatus` is `assigned`"). Most are not yet checked by
-  software, so check them by hand.
-
-**What Excel checks as you type.** Coded columns have a dropdown and refuse other values.
-Link columns (for example `surveys.locationID`) offer the identifiers already entered in
-the parent table and warn about others, so fill the parent table first. Number columns
-refuse text and values out of range (including 0 where a value must be greater than 0).
-`true`/`false` columns offer those two words. Date and date-time columns refuse text in
-the wrong shape, including a time ending in `Z`. Excel does not check pasted values, does
-not know which columns are required, and does not check the rules, so always validate after
-export.
-
-**Export.** Either:
-
-1. With Python and this repository (recommended):
-
-   ```
-   python scripts/xlsx_to_package.py my-data.xlsx my-package/ --descriptor my-datapackage.json
-   ```
-
-   This writes one CSV per table that has rows (and every required table, even if empty),
-   with every column, and `my-package/datapackage.json` with the metadata from
-   `--descriptor` and the resources list rebuilt for you. It writes whole numbers without
-   `.0`, dates as `YYYY-MM-DD`, `true`/`false` in lower case, and trims spaces; it stops
-   with a message for a renamed column, a value under no header, an Excel error such as
-   `#N/A`, or a date-time without a UTC offset. Without `--descriptor` it copies the
-   example's metadata and says so: replace it before you submit.
-2. In Excel only: for each table sheet, File → Save As → **CSV UTF-8 (Comma delimited)**,
-   named exactly as the sheet (for example `surveys.csv`). Excel saves only the sheet that
-   is open. Keep every column, even empty ones: the portal rejects a CSV that is missing a
-   column. Leave out optional tables with no rows.
-
-Then validate the package before you submit it.
+**[Filling in the Excel workbook](data-entry-workbook.md)** is the step-by-step guide for
+data-entry crews: the sheet order, reading the header notes, dropdowns and the `;`
+multi-value columns, dates and numbers, the globe-temperature method, the habitat-class
+order, management methods, then export, checks and upload.
 
 ## observations or opportunistic_observations?
 
@@ -150,7 +118,8 @@ table schema (the "Unit" line of the header note in the workbooks). A unit suffi
 column name gives the unit: `_m` metres, `_m2` square metres, `_s` seconds, `_min` minutes,
 `_acres` acres, `MW_AC` megawatts AC. Coordinates are decimal degrees in WGS84 (EPSG:4326).
 `proportionSearched` and `panelDensity` are proportions from 0 to 1;
-`location_habitats.percentCover` is a percent from 0 to 100. The unit of
+`location_habitats.percentCover` is a percent from 0 to 100; `mowingsPerYear` is times per
+year. The unit of
 `survey_covariates.value` is in its `unit` column, and the unit of `quantity` is set by
 `quantityType`.
 
@@ -185,16 +154,98 @@ plain Frictionless ignores them, and the REWI `unique_keys` check enforces them.
 (for example `TECH-01`), never names. Separate several secondary observers with `;`
 and no spaces.
 
+## Several values in one cell
+
+`observations.behavior` and `location_management.managementMethods` may hold more than one
+value from their vocabulary, separated by `;` with no spaces, for example
+`flying;nectaring` (behaviours in the order seen) or `prescribedFire;mown`. In the table
+schema these fields carry `"rewi:separator": ";"` and a pattern that accepts only
+vocabulary values joined that way, so a space, an empty value or an unknown value fails
+validation. In the Excel workbook their dropdown offers single values and lets a typed
+list through.
+
 ## Facilities
 
 - `facilityPhase`: use the EIA-860 generator ID when a phase matches one generator, and `1`
   for a single-phase facility.
 - `eiaPlantCode` is filled in only when `eiaStatus` is `assigned`. It is treated as
   sensitive and withheld from public outputs.
+- `capacityMW_AC` and `projectFootprintArea_acres` describe the phase the row covers
+  (`facilityPhase`); for a single-phase facility, the whole facility. Summing a plant's
+  rows gives the plant total.
 - `projectFootprintArea_acres` is the land directly occupied or enclosed by facility
   infrastructure: the fenced area for solar; turbine pads, roads and other permanent
   infrastructure for wind. For wind facilities this is much smaller than the project
   boundary, which also includes the land between turbines; do not use the boundary.
+- `location_facilities.panelDensity` is the ground coverage ratio (GCR): the panel area
+  projected onto the ground divided by the ground area, roughly panel width ÷ row spacing,
+  as a proportion from 0 to 1.
+
+## Location coordinates
+
+`locations.latitude` and `longitude` are the plot centre, the survey point, or the start
+point of a transect. `coordinateUncertainty_m` (in `sites`, `locations` and
+`opportunistic_observations`) is how far the true point could be from those coordinates,
+for example the GPS accuracy. It is the accuracy of the point only, not the size of the
+plot or the length of the transect, so it is not Darwin Core
+`coordinateUncertaintyInMeters`.
+
+## Location groups
+
+`location_groups` puts locations into groups for analysis. A `block` holds locations laid
+out so that each treatment or condition being compared appears in it; a `pair` is exactly
+two locations matched to be compared with each other (rule D33), such as a plot in the
+array and its reference plot outside the fence; a `cluster` holds locations close enough
+that their results are not independent. A location can belong to one group of each type.
+
+## Habitat classes
+
+`location_habitats` gives up to three habitat classes per location. The `habitat-classes`
+vocabulary is in a fixed order: `panelRows`, `openWater`, `riverine`, `riparian`,
+`wetland`, `agriculture`, `woodland`, `shrubland`, `bareGround`, `desert`,
+`managedHerbaceous`, `prairie`. Classify each part of a location by the **first** class
+in that order whose definition fits; the definitions, with NLCD-style cover thresholds,
+are in `core/vocabularies/habitat-classes.csv` and on the workbook's Vocabularies sheet.
+For example, ground under the panels is `panelRows` whatever grows there, and a pond
+margin is `wetland`, not `riparian`.
+
+`rank` 1 is the class covering the largest area of the location, then 2 and 3 in
+decreasing area. When `percentCover` is given, the classes of a location add up to 100 or
+less (rule D10) and a lower rank never has more cover than a higher one.
+`locations.historicalLandUse` uses the same definitions for `prairie`, `shrubland`,
+`woodland`, `desert`, `wetland`, `riparian` and `openWater`, applied to the land before
+the facility.
+
+## Vegetation management
+
+`location_management` has one row per management period of a location. `validFrom` and
+`validTo` are both inclusive: `validTo` is the last day of the period, so the next period
+starts the day after at the earliest, and periods must not overlap (rule D09). A blank
+`validTo` means the period is still in effect.
+
+- `managementMethods` lists one or more of `mown`, `hayed`, `grazed`, `rowCropped`,
+  `prescribedFire`, `herbicide`, `none` and `hardSurface`, separated by `;`. Each method
+  appears once, and `none` or `hardSurface` stands on its own (rule D32).
+- `mowingsPerYear` is the average number of cuts a year, for example `3`, or `0.5` for
+  every other year. It is filled in exactly when the methods include `mown` or `hayed`
+  (rule D31).
+- Whether the vegetation is native is recorded in `seedMixType`, not in the methods.
+
+## Survey covariates and globe temperature
+
+`survey_covariates` has one row per survey, variable, statistic and source. Each variable
+has a fixed unit (`okta` for `skyCover`, `m/s` for `windSpeed`, `degC` for the
+temperatures, `percent` for `relativeHumidity`) and a range (rule R10). `instrument` names
+the make and model of the meter for values measured at the location.
+
+On solar sites, the radiant heat load is recorded as two black globe temperatures from the
+same survey: `globeTemperatureUnderPanels`, in the shade directly under the panels, and
+`globeTemperatureBetweenRows`, in direct sun in the aisle between rows. Both are taken
+with the globe of a handheld heat-stress (WBGT) meter, its centre 10 cm above the ground
+surface, read once the globe has settled. Their rows have `source` `inSituMeasurement` and
+the meter model in `instrument`, because readings differ between meters (rule R16). The
+range is −40 to 80 °C, since a black globe in full sun runs well above air temperature. On
+sites without panels, leave both out.
 
 ## location_geometries
 

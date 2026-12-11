@@ -18,3 +18,15 @@
 - Every vocabulary now lives in `core/vocabularies/`, shared by all profiles: the
   SolSource plot vocabularies moved here from `profiles/solsource-plot/vocabularies/`
   (names and values unchanged).
+- Vocabularies: every `TODO(definition)` is filled. `management-regimes` is replaced by
+  `management-methods` (`mown`, `hayed`, `grazed`, `rowCropped`, `prescribedFire`,
+  `herbicide`, `none`, `hardSurface`); `covariate-variables` replaces the wet-bulb
+  variables with `globeTemperatureUnderPanels` and `globeTemperatureBetweenRows`;
+  `habitat-classes` has twelve classes with NLCD-style criteria, in the order to check
+  them (`riverine` and `wetland` added); `historical-land-uses` gains `wetland`,
+  `riparian` and `openWater`; `group-types` and `planting-contexts` are defined.
+- `site_facilities.capacityMW_AC` and `projectFootprintArea_acres` describe the phase the
+  row covers; `coordinateUncertainty_m` is the accuracy of the point only (descriptions
+  only).
+- `build_enums.py`: a field with `"rewi:separator"` gets a `pattern` of separator-joined
+  vocabulary values instead of an `enum`.

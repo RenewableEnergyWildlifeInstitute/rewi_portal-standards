@@ -23,3 +23,26 @@
   keys, example, in comment boxes sized to their text; the Field guide sheet follows the
   same column order. The user guide gains a "Units" section. No field names, types or
   constraints changed.
+- Field meanings settled (descriptions only): `location_facilities.panelDensity` is the
+  ground coverage ratio; a transect's `latitude`/`longitude` are its start point;
+  `coordinateUncertainty_m` is the accuracy of the point only (not Darwin Core
+  `coordinateUncertaintyInMeters`); `location_habitats.rank` follows extent;
+  `location_management.validTo` is the inclusive last day (rule D09).
+- `location_management.managementRegime` is replaced by `managementMethods` (one or more
+  values of the new core vocabulary `management-methods`, which adds `prescribedFire`,
+  `herbicide` and `none` and drops `nativeManaged` and `minimalManagement`; nativeness is
+  `seedMixType`) and `mowingsPerYear`; rules D31 and D32.
+- `observations.behavior` may hold several behaviours separated by `;`. Multi-valued
+  vocabulary fields carry the new field property `"rewi:separator": ";"` and get a
+  `pattern` instead of an `enum`; the workbook's dropdown lets a typed list through.
+- `survey_covariates`: `wetBulbTemperatureSun` and `wetBulbTemperatureShade` are replaced by
+  `globeTemperatureUnderPanels` and `globeTemperatureBetweenRows` (black globe of a handheld
+  WBGT meter, 10 cm above the ground); new optional column `instrument`; rule R16; the
+  globe range is −40 to 80 °C (rule R10).
+- `habitatClass` gains `riverine` and `wetland`, and its values are listed in the order to
+  check them; `historicalLandUse` gains `wetland`, `riparian` and `openWater`. Rule D33: a
+  `pair` group has exactly two locations.
+- New guide for data-entry crews: `docs/data-entry-workbook.md` (filling in the Excel
+  workbook, exporting, checking and uploading). The user guide gains sections on several
+  values in one cell, location coordinates and groups, habitat classes, vegetation
+  management and survey covariates.

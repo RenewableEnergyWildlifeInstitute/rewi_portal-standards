@@ -50,7 +50,8 @@ the rules files, so a new profile gets workbooks with no code change.
   keys), header row = the exact field names; `Field guide`; `Vocabularies`; `Rules`; and a
   hidden, protected `Lists` sheet holding the dropdown values as named ranges.
 - **What Excel enforces** (as you type, not on paste): vocabulary dropdowns (active values
-  only); a dropdown of identifiers already entered in the parent table for single-column
+  only; for a `rewi:separator` field the dropdown only informs, so a typed `;` list goes
+  through unchecked); a dropdown of identifiers already entered in the parent table for single-column
   foreign keys (warning only); whole/decimal number ranges including minimum, maximum and
   "greater than" for `rewi:exclusiveMinimum`; `true`/`false`; the shape of dates
   (`YYYY-MM-DD`) and date-times (`YYYY-MM-DDThh:mm:ss±hh:mm`, so no `Z`). Text, date,
@@ -60,6 +61,9 @@ the rules files, so a new profile gets workbooks with no code change.
   the unit (`rewi:unit`), the type, required or optional, the allowed range or pattern, the
   vocabulary values (listed when short) and its name, primary/unique keys and links, and
   an example. Each comment box is sized from its wrapped text so nothing is clipped.
+  The crew-facing guide to the workbook is
+  `profiles/<profile>/docs/data-entry-workbook.md`; keep it in step when the layout or
+  the validations change.
 - **What is only documented** (header notes, Field guide, Rules): required columns
   (marked by colour; Excel cannot require a cell), patterns, uniqueness and primary or
   unique keys, every rule in the rules files.

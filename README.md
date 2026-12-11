@@ -19,7 +19,7 @@ the standards into `main`.
 | You want to | Read |
 | --- | --- |
 | Prepare a SolSource Established Plot data package | [user guide](profiles/solsource-plot/docs/user-guide.md) |
-| Enter data in Excel | the workbooks in `profiles/solsource-plot/templates/` ([user guide](profiles/solsource-plot/docs/user-guide.md#excel-templates)) |
+| Enter data in Excel | the workbooks in `profiles/solsource-plot/templates/` and [filling in the Excel workbook](profiles/solsource-plot/docs/data-entry-workbook.md) |
 | Propose or make a change to a schema or vocabulary | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Understand how the standards are built and why | [architecture](docs/architecture.md) |
 | Decide on a version number, or pin a version | [versioning](docs/versioning.md) |
@@ -60,7 +60,9 @@ A package names its profile in `$schema` and follows Data Package v2:
 To prepare a package, start from `profiles/solsource-plot/examples/example-tortoise/` and
 read the [user guide](profiles/solsource-plot/docs/user-guide.md). Teams that enter data in
 Excel start from `profiles/solsource-plot/templates/solsource-plot-template.xlsx` (a filled
-example is next to it) and export it with `scripts/xlsx_to_package.py`.
+example is next to it) and export it with `scripts/xlsx_to_package.py`, as
+[filling in the Excel workbook](profiles/solsource-plot/docs/data-entry-workbook.md)
+explains step by step.
 
 Plain `frictionless validate` does not check everything: `uniqueKeys` and "greater than
 zero" need the REWI checks in `scripts/checks.py`. Why, and how to apply them, is in
@@ -99,7 +101,7 @@ Pin a full commit SHA. There are no release tags yet; when there are, pin a tag 
 | `config.yaml` | `BASE_URL` and component versions (set nowhere else) |
 | `requirements.txt` | pinned Python dependencies |
 | `core/` | core definitions, table schemas, every vocabulary (shared by all profiles), rules, generated core profile, `CHANGELOG.md` |
-| `profiles/solsource-plot/` | plot definitions, `manifest.yaml`, table schemas, rules, generated profiles, example, tests, user guide, `CHANGELOG.md` |
+| `profiles/solsource-plot/` | plot definitions, `manifest.yaml`, table schemas, rules, generated profiles, example, tests, `docs/` (user guide, Excel workbook guide), `CHANGELOG.md` |
 | `profiles/solsource-plot/templates/` | generated Excel data-entry workbooks: a blank template and a filled example |
 | `scripts/` | `build_all.py` (runs `build_enums.py`, `build_profiles.py` and `build_templates.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (URL mapping), `xlsx_to_package.py` (filled workbook to package) |
 | `vendor/datapackage-v2/` | offline copies of the Data Package v2 profiles |
