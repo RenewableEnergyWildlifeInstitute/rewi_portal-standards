@@ -7,8 +7,11 @@ depend on any portal; a portal uses them by copying files from a pinned commit (
 
 | Component | Version | What it covers |
 | --- | --- | --- |
-| REWI core (`core/`) | 1.0.0 (unreleased) | Package metadata every REWI package carries; the `sites`, `site_facilities` and `taxa` tables |
-| REWI Solar Observational (`profiles/rewi-solar-observational/`) | 1.0.0 (unreleased) | Field observation surveys at established plots, transects and points: locations, surveys, observations, opportunistic sightings |
+| REWI core (`core/`) | 1.0.0 (unreleased) | Package metadata every REWI package carries (including `protocol`); tables shared by profiles: sites with their infrastructure (solar and wind facilities, transmission lines, turbines) and reference sites, `taxa`, `locations` and the location tables; every vocabulary |
+| REWI Observational (`profiles/rewi-observational/`) | 1.0.0 (unreleased) | Field observation surveys at established plots, transects and points, at solar, wind and transmission sites and their reference sites: plot dimensions, surveys, observations, opportunistic sightings |
+| REWI Passive Acoustic (`profiles/rewi-passive-acoustic/`) | 1.0.0 (unreleased) | Autonomous acoustic detectors at fixed stations: deployments, recordings, classification runs, identifications, nightly presence |
+
+Each component's version is set in its `manifest.yaml`.
 
 This repository was called `ckanext-rewi_schemas` and used to hold a small CKAN plugin.
 The plugin was unused and has been removed; it is in the git history before the merge of
@@ -18,10 +21,12 @@ the standards into `main`.
 
 | You want to | Read |
 | --- | --- |
-| Prepare a REWI Solar Observational data package | [user guide](profiles/rewi-solar-observational/docs/user-guide.md) |
-| Enter data in Excel | the workbooks in `profiles/rewi-solar-observational/templates/` and [filling in the Excel workbook](profiles/rewi-solar-observational/docs/data-entry-workbook.md) |
+| Prepare a REWI Observational data package | [user guide](profiles/rewi-observational/docs/user-guide.md) |
+| Enter data in Excel | the workbooks in `profiles/rewi-observational/templates/` and [filling in the Excel workbook](profiles/rewi-observational/docs/data-entry-workbook.md) |
 | Propose or make a change to a schema or vocabulary | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Understand how the standards are built and why | [architecture](docs/architecture.md) |
+| Add a profile, or share a table between profiles | [architecture: manifests and reusing tables](docs/architecture.md#manifests) |
+| Map REWI data to Camtrap DP | [Camtrap DP crosswalk](docs/crosswalks/camtrap-dp.md) |
 | Decide on a version number, or pin a version | [versioning](docs/versioning.md) |
 | See what is unfinished | [open items](docs/open-items.md) |
 | Read the original build plan | [`BUILD_PLAN.md`](BUILD_PLAN.md) (historical) |
@@ -51,17 +56,17 @@ The scripts find their files from their own location, so they run from any direc
 A package names its profile in `$schema` and follows Data Package v2:
 
 ```json
-{"$schema": "https://standards.rewi.org/profiles/rewi-solar-observational/1.0.0/rewi-solar-observational-profile.json", ...}
+{"$schema": "https://standards.rewi.org/profiles/rewi-observational/1.0.0/rewi-observational-profile.json", ...}
 ```
 
 `https://standards.rewi.org/` is an identifier for now; nothing is served there yet
 ([open items](docs/open-items.md), `release-hosting`).
 
-To prepare a package, start from `profiles/rewi-solar-observational/examples/example-tortoise/` and
-read the [user guide](profiles/rewi-solar-observational/docs/user-guide.md). Teams that enter data in
-Excel start from `profiles/rewi-solar-observational/templates/rewi-solar-observational-template.xlsx` (a filled
+To prepare a package, start from `profiles/rewi-observational/examples/example-tortoise/` and
+read the [user guide](profiles/rewi-observational/docs/user-guide.md). Teams that enter data in
+Excel start from `profiles/rewi-observational/templates/rewi-observational-template.xlsx` (a filled
 example is next to it) and export it with `scripts/xlsx_to_package.py`, as
-[filling in the Excel workbook](profiles/rewi-solar-observational/docs/data-entry-workbook.md)
+[filling in the Excel workbook](profiles/rewi-observational/docs/data-entry-workbook.md)
 explains step by step.
 
 Plain `frictionless validate` does not check everything: `uniqueKeys` and "greater than
@@ -75,7 +80,7 @@ The REWI data portal (the `rewi-data-portal` repository) does not install anythi
 here. It copies files instead:
 
 1. `ckan/tools/vendor_rewi_standards.py` in the portal copies, byte for byte, the files
-   the REWI Solar Observational package type needs from one commit of this repository. It reads
+   the REWI Observational package type needs from one commit of this repository. It reads
    them with `git show <commit>:<path>`, so the state of your working tree does not
    matter.
 
@@ -83,7 +88,7 @@ here. It copies files instead:
    python ckan/tools/vendor_rewi_standards.py --from ~/dev/rewi_portal-standards --ref <commit>
    ```
 
-2. They land in the portal's package type `rewi_solar_observational_1_0_0`, together with a
+2. They land in the portal's package type `rewi_observational_1_0_0`, together with a
    `VENDORED_FROM` file that records the repository and commit, and `SHA256SUMS`.
    `scripts/checks.py` is copied to the portal's `packages/standard_checks.py`.
 3. The portal's tests check the vendored files against `SHA256SUMS`.
@@ -98,15 +103,15 @@ Pin a full commit SHA. There are no release tags yet; when there are, pin a tag 
 
 | Path | Contents |
 | --- | --- |
-| `config.yaml` | `BASE_URL` and component versions (set nowhere else) |
+| `config.yaml` | `BASE_URL` (set nowhere else) |
 | `requirements.txt` | pinned Python dependencies |
-| `core/` | core definitions, table schemas, every vocabulary (shared by all profiles), rules, generated core profile, `CHANGELOG.md` |
-| `profiles/rewi-solar-observational/` | plot definitions, `manifest.yaml`, table schemas, rules, generated profiles, example, tests, `docs/` (user guide, Excel workbook guide), `CHANGELOG.md` |
-| `profiles/rewi-solar-observational/templates/` | generated Excel data-entry workbooks: a blank template and a filled example |
-| `scripts/` | `build_all.py` (runs `build_enums.py`, `build_profiles.py` and `build_templates.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (URL mapping), `xlsx_to_package.py` (filled workbook to package) |
+| `core/` | `manifest.yaml` (version, package shape), core definitions, shared table schemas, every vocabulary (shared by all profiles), rules, generated core profile, `CHANGELOG.md` |
+| `profiles/<id>/` | one profile: `manifest.yaml` (version, package shape, tables), definitions, table schemas, rules, generated profiles, examples, tests, `docs/`, `CHANGELOG.md` |
+| `profiles/<id>/templates/` | generated Excel data-entry workbooks: a blank template and one filled example per example package |
+| `scripts/` | `build_all.py` (runs `build_enums.py`, `build_profiles.py` and `build_templates.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (components from manifests, URL mapping), `xlsx_to_package.py` (filled workbook to package) |
 | `vendor/datapackage-v2/` | offline copies of the Data Package v2 profiles |
 | `ci/standards-check.yml` | the CI workflow, not yet active (see [CI](#ci)) |
-| `docs/` | [architecture](docs/architecture.md), [versioning](docs/versioning.md), [open items](docs/open-items.md) |
+| `docs/` | [architecture](docs/architecture.md), [versioning](docs/versioning.md), [open items](docs/open-items.md), `design/` (profile designs), `crosswalks/` (mappings to other standards) |
 | `.github/ISSUE_TEMPLATE/` | issue forms (vocabulary value, schema change, bug) |
 | `CONTRIBUTING.md` | [how to propose and make changes](CONTRIBUTING.md) |
 | `CITATION.cff` | how to cite the standards |

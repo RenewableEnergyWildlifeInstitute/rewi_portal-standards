@@ -1,0 +1,42 @@
+# REWI core: package metadata every REWI package carries, and the library of
+# shared table schemas and vocabularies profiles choose from.
+#
+# package: a JSON Schema fragment (in YAML) for the package descriptor.
+# scripts/build_profiles.py adds type: object and expands $ref shorthands:
+#   defs:<name>  -> this component's definitions file, #/definitions/<name>
+#   core:<name>  -> the core definitions file, #/definitions/<name>
+# A property whose value is a plain string is shorthand for {$ref: defs:<string>}.
+# Shape only: no if/then/else/dependencies/not (rules files hold conditions).
+id: core
+version: "1.0.0"
+title: REWI core data package profile
+description: Package metadata every REWI data package carries.
+definitions: rewi-definitions.json
+
+package:
+  required: [name, title, contributors, licenses, project, protocol, spatial, temporal,
+             taxonomic, targetTaxonomic, keywords, resources]
+  anyOf:
+    - {required: [$schema]}
+    - {required: [profile]}
+  properties:
+    name: {type: string, pattern: '^[a-z0-9._-]+$'}
+    id: {type: string}
+    title: {type: string, minLength: 1}
+    description: {type: string}
+    version: {type: string, pattern: '^[0-9]+[.][0-9]+[.][0-9]+$'}
+    created: {type: string, format: date-time}
+    contributors: {type: array, minItems: 1, items: {$ref: 'defs:contributor'}}
+    licenses: {type: array, minItems: 1, items: {$ref: 'defs:license'}}
+    project: project
+    protocol: protocol
+    spatial: geometry
+    temporal: dateRange
+    taxonomic: {type: array, items: {$ref: 'defs:taxon'}}
+    targetTaxonomic: {type: array, minItems: 1, items: {$ref: 'defs:taxon'}}
+    themes: themes
+    relatedIdentifiers: {type: array, items: {$ref: 'defs:relatedIdentifier'}}
+    keywords: {type: array, items: {type: string}}
+    references: {type: array, items: {type: string}}
+    coordinatePrecision: {type: number, exclusiveMinimum: 0}
+    bibliographicCitation: {type: string}

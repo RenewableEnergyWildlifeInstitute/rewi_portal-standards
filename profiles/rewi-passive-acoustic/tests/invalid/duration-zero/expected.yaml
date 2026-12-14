@@ -1,0 +1,5 @@
+error: "constraint-error"
+resource: "recordings"
+field: "duration_s"
+note: "exclusiveMinimum"
+rule: "R14"

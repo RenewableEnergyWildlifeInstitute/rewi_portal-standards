@@ -1,4 +1,0 @@
-error: "unique-error"
-resource: "surveys"
-field: "locationID"
-note: "uniqueKeys"

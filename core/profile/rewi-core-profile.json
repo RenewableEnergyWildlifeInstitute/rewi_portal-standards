@@ -15,9 +15,11 @@
         "contributors",
         "licenses",
         "project",
+        "protocol",
         "spatial",
         "temporal",
         "taxonomic",
+        "targetTaxonomic",
         "keywords",
         "resources"
       ],
@@ -73,6 +75,9 @@
         "project": {
           "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/project"
         },
+        "protocol": {
+          "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/protocol"
+        },
         "spatial": {
           "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/geometry"
         },
@@ -81,6 +86,13 @@
         },
         "taxonomic": {
           "type": "array",
+          "items": {
+            "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/taxon"
+          }
+        },
+        "targetTaxonomic": {
+          "type": "array",
+          "minItems": 1,
           "items": {
             "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/taxon"
           }

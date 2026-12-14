@@ -12,7 +12,6 @@ every value (docs/open-items.md lists those TODOs).
 Every vocabulary lives in ``core/vocabularies/``, shared by all profiles.
 """
 import csv
-import glob
 import os
 import re
 import sys
@@ -73,13 +72,14 @@ def _table_schema(schema, dirs):
 
 
 def targets():
-    core_dirs = plot_dirs = [os.path.join(paths.CORE, 'vocabularies')]
-    out = [(paths.CORE_DEFINITIONS, _definitions, core_dirs),
-           (paths.PLOT_DEFINITIONS, _definitions, plot_dirs)]
-    for path in sorted(glob.glob(os.path.join(paths.CORE, 'table-schemas', '*.json'))):
-        out.append((path, _table_schema, core_dirs))
-    for path in sorted(glob.glob(os.path.join(paths.PLOT, 'table-schemas', '*.json'))):
-        out.append((path, _table_schema, plot_dirs))
+    dirs = [paths.VOCABULARIES]
+    out = []
+    for comp in paths.components():
+        if comp.definitions_path:
+            out.append((comp.definitions_path, _definitions, dirs))
+    for comp in paths.components():
+        for path in comp.table_schemas():
+            out.append((path, _table_schema, dirs))
     return out
 
 

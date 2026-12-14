@@ -1,0 +1,5 @@
+error: "unique-error"
+resource: "recordings"
+field: "deploymentID"
+note: "uniqueKeys"
+rule: "D02"

@@ -1,0 +1,38 @@
+# REWI Passive Acoustic: data from autonomous acoustic recorders at fixed
+# stations, for anything identified by sound (bats, birds, frogs and toads,
+# invertebrates). Design: docs/design/rewi-passive-acoustic.md.
+#
+# package: JSON Schema fragment for the package descriptor, added to the core
+# profile (see core/manifest.yaml for the $ref shorthands).
+# resources: schema_from: core | profile | none.
+id: rewi-passive-acoustic
+version: "1.0.0"
+title: REWI Passive Acoustic data package profile
+description: Recordings from autonomous acoustic detectors at fixed stations and the identifications made from them.
+definitions: acoustic-definitions.json
+
+package:
+  properties:
+    protocol: protocol
+
+resources:
+  - {name: sites,                       path: sites.csv,                       schema_from: core,    required: true}
+  - {name: site_facilities,             path: site_facilities.csv,             schema_from: core,    required: false}  # rule D03
+  - {name: transmission_lines,          path: transmission_lines.csv,          schema_from: core,    required: false}  # rule D36
+  - {name: turbines,                    path: turbines.csv,                    schema_from: core,    required: false}  # rule D37
+  - {name: site_references,             path: site_references.csv,             schema_from: core,    required: false}  # reference sites; rules D34, D35
+  - {name: taxa,                        path: taxa.csv,                        schema_from: core,    required: true}
+  - {name: locations,                   path: locations.csv,                   schema_from: core,    required: true}     # detector stations
+  - {name: location_groups,             path: location_groups.csv,             schema_from: core,    required: false}
+  - {name: location_habitats,           path: location_habitats.csv,           schema_from: core,    required: false}
+  - {name: location_facilities,         path: location_facilities.csv,         schema_from: core,    required: false}
+  - {name: location_solar_arrays,       path: location_solar_arrays.csv,       schema_from: core,    required: false}  # rule D38
+  - {name: location_turbines,           path: location_turbines.csv,           schema_from: core,    required: false}  # rule D37
+  - {name: location_transmission_lines, path: location_transmission_lines.csv, schema_from: core,    required: false}  # rule D36
+  - {name: location_management,         path: location_management.csv,         schema_from: core,    required: false}
+  - {name: deployments,                 path: deployments.csv,                 schema_from: profile, required: true}
+  - {name: deployment_covariates,       path: deployment_covariates.csv,       schema_from: profile, required: false}
+  - {name: recordings,                  path: recordings.csv,                  schema_from: profile, required: true}
+  - {name: classification_runs,         path: classification_runs.csv,         schema_from: profile, required: true}
+  - {name: identifications,             path: identifications.csv,             schema_from: profile, required: true}     # header only when nothing was recorded
+  - {name: presence,                    path: presence.csv,                    schema_from: profile, required: false}

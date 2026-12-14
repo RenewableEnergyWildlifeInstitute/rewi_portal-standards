@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "deployments"
+field: "deploymentEndReason"
+note: "enum"

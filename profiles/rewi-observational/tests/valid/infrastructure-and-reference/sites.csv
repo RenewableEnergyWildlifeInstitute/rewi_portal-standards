@@ -1,0 +1,5 @@
+siteID,siteType,stateCode,countyFIPS,ecoregionL2,latitude,longitude,coordinateUncertainty_m,siteComments
+SITE-HS,solarFacility,CA,06071,10.2,35.0012,-115.0034,50,Fictional hybrid plant: solar component
+SITE-HW,windFacility,CA,06071,10.2,35.0210,-115.0200,50,Fictional hybrid plant: wind component (same EIA plant as SITE-HS)
+SITE-T,transmission,CA,06071,10.2,35.0400,-115.0500,50,Fictional transmission corridor
+SITE-R,pasture,CA,06071,10.2,35.0600,-115.0700,50,Fictional reference site

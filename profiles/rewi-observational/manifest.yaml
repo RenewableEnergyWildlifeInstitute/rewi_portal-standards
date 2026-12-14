@@ -1,0 +1,42 @@
+# REWI Observational: field observation surveys at established plots,
+# transects and points.
+#
+# package: JSON Schema fragment for the package descriptor, added to the core
+# profile (see core/manifest.yaml for the $ref shorthands). It only adds to
+# core: the core profile already applies.
+#
+# resources: the tables of a package. schema_from: core | profile | none.
+# The build turns them into the profile's resources oneOf and the
+# required-resource contains clauses.
+id: rewi-observational
+version: "1.0.0"
+title: REWI Observational data package profile
+description: Wildlife field observation surveys at established plots, transects and points, at solar, wind and transmission sites and their reference sites.
+definitions: plot-definitions.json
+
+package:
+  properties:
+    protocol: protocol
+
+resources:
+  - {name: sites,                       path: sites.csv,                       schema_from: core,    required: true}
+  - {name: site_facilities,             path: site_facilities.csv,             schema_from: core,    required: false}  # rule D03
+  - {name: transmission_lines,          path: transmission_lines.csv,          schema_from: core,    required: false}  # rule D36
+  - {name: turbines,                    path: turbines.csv,                    schema_from: core,    required: false}  # rule D37
+  - {name: site_references,             path: site_references.csv,             schema_from: core,    required: false}  # reference sites; rules D34, D35
+  - {name: taxa,                        path: taxa.csv,                        schema_from: core,    required: true}
+  - {name: locations,                   path: locations.csv,                   schema_from: core,    required: true}
+  - {name: location_dimensions,         path: location_dimensions.csv,         schema_from: profile, required: false}  # rule D06
+  - {name: location_groups,             path: location_groups.csv,             schema_from: core,    required: false}
+  - {name: location_habitats,           path: location_habitats.csv,           schema_from: core,    required: false}
+  - {name: location_facilities,         path: location_facilities.csv,         schema_from: core,    required: false}
+  - {name: location_solar_arrays,       path: location_solar_arrays.csv,       schema_from: core,    required: false}  # rule D38
+  - {name: location_turbines,           path: location_turbines.csv,           schema_from: core,    required: false}  # rule D37
+  - {name: location_transmission_lines, path: location_transmission_lines.csv, schema_from: core,    required: false}  # rule D36
+  - {name: location_management,         path: location_management.csv,         schema_from: core,    required: false}
+  - {name: surveys,                     path: surveys.csv,                     schema_from: profile, required: true}
+  - {name: survey_covariates,           path: survey_covariates.csv,           schema_from: profile, required: false}
+  - {name: observations,                path: observations.csv,                schema_from: profile, required: true}     # header only when nothing was detected
+  - {name: opportunistic_observations,  path: opportunistic_observations.csv,  schema_from: profile, required: false}
+  - {name: location_geometries,         path: location_geometries.geojson,     schema_from: none,    required: false,
+     format: geojson, mediatype: application/geo+json}  # build plan 6.6; checks are rule D30

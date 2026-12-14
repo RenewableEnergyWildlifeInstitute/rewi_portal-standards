@@ -1,138 +1,148 @@
-"""Assemble the core and plot profiles (build plan 5.2, 6.2).
+"""Assemble the core profile and every profile from their manifests.
 
-Writes:
-- ``$id`` into both definitions files, in place, from config.yaml;
-- ``core/profile/rewi-core-profile.json``;
-- ``profiles/rewi-solar-observational/profile/rewi-solar-observational-profile.json`` (canonical:
-  refs point at the published URLs of the core profile and definitions);
-- ``profiles/rewi-solar-observational/profile/rewi-solar-observational-profile.bundled.json``: the
-  canonical profile plus verbatim copies of the core profile and both
-  definitions files under ``definitions``, each keeping its ``$id``. A
-  draft-07 validator resolves the absolute refs to those embedded copies, so
-  the bundle validates with no network and no local file mapping; only the
-  Data Package v2 ref stays external. Not published; for portals.
+Writes, from ``core/manifest.yaml`` and each ``profiles/<id>/manifest.yaml``:
 
+- ``$id`` into every definitions file, in place;
+- ``core/profile/rewi-core-profile.json``: ``allOf`` the Data Package v2
+  profile and the core ``package`` fragment;
+- ``profiles/<id>/profile/<id>-profile.json`` (canonical: refs point at
+  published URLs): ``allOf`` the Data Package v2 profile, the core profile
+  and a shape made of the profile's ``package`` fragment, a ``$schema``
+  const, and the resources from its manifest;
+- ``profiles/<id>/profile/<id>-profile.bundled.json``: the canonical profile
+  plus verbatim copies of the core profile and the definitions files under
+  ``definitions``, each keeping its ``$id``. A draft-07 validator resolves the
+  absolute refs to those embedded copies, so the bundle validates with no
+  network and no local file mapping; only the Data Package v2 ref stays
+  external. Not published; for portals.
+
+No profile is named in this file: what a profile adds lives in its manifest.
 Profiles describe shape only: no if/then/else/dependencies/not; ``contains``
-only to require a named resource.
+only to require a named resource (``check.py`` enforces both).
 """
 import copy
 import os
 import sys
 
-import yaml
-
 import paths
+
+#: $ref shorthands in a manifest's ``package`` fragment.
+SELF_PREFIX = 'defs:'
+CORE_PREFIX = 'core:'
 
 
 def _ref(url):
     return {'$ref': url}
 
 
-def core_profile(core_defs_url, core_profile_url):
-    d = core_defs_url + '#/definitions/'
-    shape = {
-        'type': 'object',
-        'required': ['name', 'title', 'contributors', 'licenses', 'project',
-                     'spatial', 'temporal', 'taxonomic', 'keywords',
-                     'resources'],
-        'anyOf': [{'required': ['$schema']}, {'required': ['profile']}],
-        'properties': {
-            'name': {'type': 'string', 'pattern': '^[a-z0-9._-]+$'},
-            'id': {'type': 'string'},
-            'title': {'type': 'string', 'minLength': 1},
-            'description': {'type': 'string'},
-            'version': {'type': 'string', 'pattern': '^[0-9]+[.][0-9]+[.][0-9]+$'},
-            'created': {'type': 'string', 'format': 'date-time'},
-            'contributors': {'type': 'array', 'minItems': 1,
-                             'items': _ref(d + 'contributor')},
-            'licenses': {'type': 'array', 'minItems': 1,
-                         'items': _ref(d + 'license')},
-            'project': _ref(d + 'project'),
-            'spatial': _ref(d + 'geometry'),
-            'temporal': _ref(d + 'dateRange'),
-            'taxonomic': {'type': 'array', 'items': _ref(d + 'taxon')},
-            'themes': _ref(d + 'themes'),
-            'relatedIdentifiers': {'type': 'array',
-                                   'items': _ref(d + 'relatedIdentifier')},
-            'keywords': {'type': 'array', 'items': {'type': 'string'}},
-            'references': {'type': 'array', 'items': {'type': 'string'}},
-            'coordinatePrecision': {'type': 'number', 'exclusiveMinimum': 0},
-            'bibliographicCitation': {'type': 'string'},
-        },
-    }
+def _expand(node, comp, where):
+    """Copy of a manifest ``package`` fragment with $ref shorthands turned
+    into absolute URLs."""
+    if isinstance(node, dict):
+        out = {}
+        for key, value in node.items():
+            if key == '$ref' and isinstance(value, str):
+                out[key] = _expand_ref(value, comp, where)
+            else:
+                out[key] = _expand(value, comp, where)
+        return out
+    if isinstance(node, list):
+        return [_expand(value, comp, where) for value in node]
+    return node
+
+
+def _expand_ref(value, comp, where):
+    if value.startswith(CORE_PREFIX):
+        owner, name = paths.core(), value[len(CORE_PREFIX):]
+    elif value.startswith(SELF_PREFIX):
+        owner, name = comp, value[len(SELF_PREFIX):]
+    else:
+        raise SystemExit('{}: $ref {!r} must start with {!r} or {!r}'.format(
+            where, value, SELF_PREFIX, CORE_PREFIX))
+    if owner.definitions_path is None:
+        raise SystemExit('{}: {} has no definitions file for {!r}'.format(where, owner.id, value))
+    return paths.url_for(owner.definitions_path) + '#/definitions/' + name
+
+
+def package_shape(comp):
+    """The ``package`` fragment of a manifest as a JSON Schema object."""
+    fragment = copy.deepcopy(comp.package)
+    props = fragment.get('properties') or {}
+    for key, value in list(props.items()):
+        if isinstance(value, str):  # shorthand: a definition of this component
+            props[key] = {'$ref': SELF_PREFIX + value}
+    shape = {'type': 'object'}
+    shape.update(_expand(fragment, comp, os.path.relpath(comp.manifest_path, paths.ROOT)))
+    return shape
+
+
+def core_profile(core):
     return {
         '$schema': paths.DRAFT07,
-        '$id': core_profile_url,
-        'title': 'REWI core data package profile',
-        'description': ('Package metadata every REWI data package carries. '
-                        'Generated by scripts/build_profiles.py; do not edit.'),
-        'allOf': [_ref(paths.DP2_PACKAGE), shape],
+        '$id': paths.url_for(core.profile_path),
+        'title': core.title,
+        'description': core.description + ' Generated by scripts/build_profiles.py; do not edit.',
+        'allOf': [_ref(paths.DP2_PACKAGE), package_shape(core)],
     }
 
 
-def _tightened(ref, *required):
-    return {'allOf': [_ref(ref), {'required': list(required)}]}
-
-
-def plot_profile(manifest, core_defs_url, core_profile_url, plot_defs_url,
-                 plot_profile_url, schema_url):
-    d = core_defs_url + '#/definitions/'
-    taxon = _tightened(d + 'taxon', 'taxonRank')
-    entries = []
-    for res in manifest['resources']:
-        if res['schema_from'] == 'none':
-            entries.append({
-                'type': 'object',
+def resource_entry(comp, res):
+    if res['schema_from'] == 'none':
+        return {'type': 'object',
                 'required': ['name', 'path', 'format'],
                 'properties': {'name': {'const': res['name']},
                                'path': {'const': res['path']},
-                               'format': {'const': res['format']}}})
-        else:
-            entries.append({
-                'type': 'object',
-                'required': ['name', 'path', 'schema'],
-                'properties': {'name': {'const': res['name']},
-                               'path': {'const': res['path']},
-                               'schema': {'const': schema_url(res)}}})
+                               'format': {'const': res['format']}}}
+    return {'type': 'object',
+            'required': ['name', 'path', 'schema'],
+            'properties': {'name': {'const': res['name']},
+                           'path': {'const': res['path']},
+                           'schema': {'const': paths.url_for(comp.resource_schema_path(res))}}}
+
+
+def profile_profile(comp, core):
+    url = paths.url_for(comp.profile_path)
+    shape = package_shape(comp)
+    props = shape.setdefault('properties', {})
+    props['$schema'] = {'const': url}
     contains = [{'contains': {'type': 'object', 'required': ['name'],
                               'properties': {'name': {'const': res['name']}}}}
-                for res in manifest['resources'] if res['required']]
-    shape = {
-        'type': 'object',
-        'required': ['protocol', 'targetTaxonomic'],
-        'properties': {
-            '$schema': {'const': plot_profile_url},
-            'protocol': _ref(plot_defs_url + '#/definitions/protocol'),
-            'contributors': {'items': _tightened(d + 'contributor', 'roles')},
-            'taxonomic': {'items': taxon},
-            'targetTaxonomic': {'type': 'array', 'minItems': 1, 'items': taxon},
-            'project': _tightened(d + 'project', 'individualAnimals'),
-            'resources': {'items': {'oneOf': entries}, 'allOf': contains},
-        },
-    }
+                for res in comp.resources if res['required']]
+    resources = {'items': {'oneOf': [resource_entry(comp, res) for res in comp.resources]}}
+    if contains:
+        resources['allOf'] = contains
+    props['resources'] = resources
     return {
         '$schema': paths.DRAFT07,
-        '$id': plot_profile_url,
-        'title': 'REWI Solar Observational data package profile',
-        'description': ('Wildlife field observation surveys at established '
-                        'plots, transects and points. Generated by '
-                        'scripts/build_profiles.py; do not edit.'),
-        'allOf': [_ref(paths.DP2_PACKAGE), _ref(core_profile_url), shape],
+        '$id': url,
+        'title': comp.title,
+        'description': comp.description + ' Generated by scripts/build_profiles.py; do not edit.',
+        'allOf': [_ref(paths.DP2_PACKAGE), _ref(paths.url_for(core.profile_path)), shape],
     }
 
 
-#: Keys of the embedded copies in the bundled profile.
-BUNDLE_KEYS = ('_rewi_core_profile', '_rewi_definitions', '_plot_definitions')
+#: Keys of the embedded copies in a bundled profile.
+BUNDLE_CORE_PROFILE = '_rewi_core_profile'
+BUNDLE_CORE_DEFINITIONS = '_rewi_definitions'
+BUNDLE_PROFILE_DEFINITIONS = '_profile_definitions'
 
 
-def bundle(plot, core, core_defs, plot_defs):
-    out = copy.deepcopy(plot)
-    out['description'] += (' Bundled: the core profile and both definitions '
+def bundle_sources(comp):
+    """[(bundle key, repository path)] of the copies a bundle embeds."""
+    core = paths.core()
+    out = [(BUNDLE_CORE_PROFILE, core.profile_path),
+           (BUNDLE_CORE_DEFINITIONS, core.definitions_path)]
+    if comp.definitions_path:
+        out.append((BUNDLE_PROFILE_DEFINITIONS, comp.definitions_path))
+    return out
+
+
+def bundle(comp, profile, docs):
+    out = copy.deepcopy(profile)
+    out['description'] += (' Bundled: the core profile and the definitions '
                            'files are embedded under definitions, so no REWI '
                            'URL is fetched. Not published.')
-    out['definitions'] = dict(zip(BUNDLE_KEYS, (copy.deepcopy(core),
-                                                copy.deepcopy(core_defs),
-                                                copy.deepcopy(plot_defs))))
+    out['definitions'] = {key: copy.deepcopy(docs[path]) for key, path in bundle_sources(comp)}
     return out
 
 
@@ -140,37 +150,22 @@ def build(docs=None):
     """Return {path: document}. ``docs`` holds in-memory sources already
     produced by build_enums (definitions with their enums)."""
     docs = dict(docs or {})
+    out = {}
 
     def source(path):
         return docs[path] if path in docs else paths.load_json(path)
 
-    core_defs = source(paths.CORE_DEFINITIONS)
-    plot_defs = source(paths.PLOT_DEFINITIONS)
-    core_defs_url = paths.url_for(paths.CORE_DEFINITIONS)
-    plot_defs_url = paths.url_for(paths.PLOT_DEFINITIONS)
-    core_profile_url = paths.url_for(paths.CORE_PROFILE)
-    plot_profile_url = paths.url_for(paths.PLOT_PROFILE)
-    core_defs['$id'] = core_defs_url
-    plot_defs['$id'] = plot_defs_url
-
-    with open(paths.PLOT_MANIFEST, encoding='utf-8') as fh:
-        manifest = yaml.safe_load(fh)
-
-    def schema_url(res):
-        base = paths.CORE if res['schema_from'] == 'core' else paths.PLOT
-        return paths.url_for(os.path.join(
-            base, 'table-schemas', res['name'] + '-table-schema.json'))
-
-    core = core_profile(core_defs_url, core_profile_url)
-    plot = plot_profile(manifest, core_defs_url, core_profile_url,
-                        plot_defs_url, plot_profile_url, schema_url)
-    return {
-        paths.CORE_DEFINITIONS: core_defs,
-        paths.PLOT_DEFINITIONS: plot_defs,
-        paths.CORE_PROFILE: core,
-        paths.PLOT_PROFILE: plot,
-        paths.PLOT_BUNDLE: bundle(plot, core, core_defs, plot_defs),
-    }
+    for comp in paths.components():
+        if comp.definitions_path:
+            defs = source(comp.definitions_path)
+            defs['$id'] = paths.url_for(comp.definitions_path)
+            out[comp.definitions_path] = defs
+    core = paths.core()
+    out[core.profile_path] = core_profile(core)
+    for comp in paths.profiles():
+        out[comp.profile_path] = profile_profile(comp, core)
+        out[comp.bundle_path] = bundle(comp, out[comp.profile_path], out)
+    return out
 
 
 if __name__ == '__main__':

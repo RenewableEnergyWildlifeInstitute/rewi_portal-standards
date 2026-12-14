@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://standards.rewi.org/profiles/rewi-passive-acoustic/1.0.0/acoustic-definitions.json",
+  "title": "REWI Passive Acoustic definitions",
+  "description": "Shapes used only by the REWI Passive Acoustic profile. Shape only: conditions live in rules/acoustic-rules.yaml.",
+  "definitions": {
+    "protocol": {
+      "type": "object",
+      "description": "The REWI Passive Acoustic fields of protocol; the core protocol definition applies as well. Detectors are at fixed stations (mobile transects are out of scope for 1.0.0).",
+      "required": [
+        "targetTaxaComplete"
+      ]
+    }
+  }
+}

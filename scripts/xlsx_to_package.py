@@ -138,7 +138,7 @@ def convert(workbook, out_dir, descriptor=None, profile_name=None):
     profile_name = profile_name or workbook_profile(wb)
     if not profile_name:
         raise ConversionError('the workbook does not name its profile; pass --profile')
-    directory = os.path.join(build_templates.PROFILES, profile_name)
+    directory = os.path.join(paths.PROFILES, profile_name)
     if not os.path.isfile(os.path.join(directory, 'manifest.yaml')):
         raise ConversionError('unknown profile {!r}'.format(profile_name))
     profile = build_templates.Profile(directory)

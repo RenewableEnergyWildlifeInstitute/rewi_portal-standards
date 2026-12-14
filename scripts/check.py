@@ -9,10 +9,10 @@
 3. Lint: no if/then/else/dependencies/not in profiles or definitions;
    ``contains`` only to require a named resource; nothing beside a ``$ref``;
    no native ``exclusiveMinimum`` in table schemas; self-references use
-   ``"resource": ""``; every number field, and every field whose name ends in
-   a unit suffix (``_m``, ``_m2``, ``_s``, ``_min``, ``_acres``, ``MW_AC``)
-   or is latitude/longitude, has the matching ``"rewi:unit"``; the bundled
-   copies equal their sources.
+   ``"resource": ""``; no required table has a foreign key to an optional
+   one, and every foreign-key target is in the manifest; every number field, and every field whose name ends in
+   a unit suffix or is a unit-bearing name (core/vocabularies/unit-suffixes.csv),
+   has the matching ``"rewi:unit"``; the bundled copies equal their sources.
 4. Every ``$ref`` and schema URL resolves to a file in this repository.
 5. Vocabulary CSVs have the required columns and no duplicate values; no value
    of the last release has gone (once a release exists).
@@ -28,6 +28,10 @@
     also after typical Excel edits (real dates, TRUE/FALSE, padded text);
     the blank template gives every required table's full header; Excel cell
     values (1.0, dates, booleans) convert to the text the schemas expect.
+11. Rules files: required keys, allowed layer/severity/status, ids unique
+    across core and each profile, applies_to names a resource or package
+    target, ``check`` names a check in checks.py (and every check has a
+    rule), and an invalid test's ``rule`` is an active rule of its profile.
 Also: the canonical profile (resolved from this repository) and the bundled
 profile (no REWI URL resolvable) report the same issues for every package.
 
@@ -72,22 +76,24 @@ def _refuse_network(*args, **kwargs):
 # -- inventory ----------------------------------------------------------------
 
 def table_schemas():
-    return sorted(glob.glob(os.path.join(paths.CORE, 'table-schemas', '*.json')) +
-                  glob.glob(os.path.join(paths.PLOT, 'table-schemas', '*.json')))
+    return [path for comp in paths.components() for path in comp.table_schemas()]
 
 
 def profiles_and_definitions():
-    return [paths.CORE_DEFINITIONS, paths.PLOT_DEFINITIONS, paths.CORE_PROFILE,
-            paths.PLOT_PROFILE, paths.PLOT_BUNDLE]
+    out = [comp.definitions_path for comp in paths.components() if comp.definitions_path]
+    out.append(paths.core().profile_path)
+    for comp in paths.profiles():
+        out += [comp.profile_path, comp.bundle_path]
+    return out
+
+
+def owned_packages(kind):
+    """[(profile component, package directory)] for 'valid' or 'invalid'."""
+    return [(comp, d) for comp in paths.profiles() for d in comp.package_dirs(kind)]
 
 
 def packages(kind):
-    if kind == 'valid':
-        dirs = glob.glob(os.path.join(paths.PLOT, 'examples', '*')) + \
-            glob.glob(os.path.join(paths.PLOT, 'tests', 'valid', '*'))
-    else:
-        dirs = glob.glob(os.path.join(paths.PLOT, 'tests', 'invalid', '*'))
-    return sorted(d for d in dirs if os.path.isfile(os.path.join(d, 'datapackage.json')))
+    return [d for comp, d in owned_packages(kind)]
 
 
 def walk(node, path=()):
@@ -155,12 +161,27 @@ def _schema_keys(path):
     return not (len(path) >= 2 and path[-2] in SCHEMA_MAPS)
 
 
-#: Units fixed by a field-name suffix (longest suffix first) or by the whole
-#: name. A field matching one must carry exactly this "rewi:unit", so a name
-#: and its documented unit cannot drift apart.
-UNIT_SUFFIXES = [('_m2', 'm²'), ('_m', 'm'), ('_s', 'seconds'), ('_min', 'minutes'),
-                 ('_acres', 'acres'), ('MW_AC', 'MW AC')]
-UNIT_NAMES = {'latitude': 'decimal degrees (WGS84)', 'longitude': 'decimal degrees (WGS84)'}
+#: Units fixed by a field-name suffix or by the whole name, from
+#: core/vocabularies/unit-suffixes.csv. A field matching one must carry
+#: exactly this "rewi:unit", so a name and its documented unit cannot drift
+#: apart. The longest matching suffix wins (``_m2`` before ``_m``).
+UNIT_SUFFIXES_CSV = os.path.join(paths.VOCABULARIES, 'unit-suffixes.csv')
+
+
+def unit_table():
+    """({whole name: unit}, [(suffix, unit)] longest first)."""
+    names, suffixes = {}, []
+    with open(UNIT_SUFFIXES_CSV, encoding='utf-8', newline='') as fh:
+        for row in csv.DictReader(fh):
+            if row['kind'] == 'name':
+                names[row['match']] = row['unit']
+            else:
+                suffixes.append((row['match'], row['unit']))
+    suffixes.sort(key=lambda item: -len(item[0]))
+    return names, suffixes
+
+
+UNIT_NAMES, UNIT_SUFFIXES = unit_table()
 
 
 def expected_unit(name):
@@ -219,11 +240,27 @@ def check_lint():
         for fk in doc.get('foreignKeys', []):
             if 'resource' not in fk.get('reference', {}):
                 fail('{}: self-referencing foreign key must say "resource": ""'.format(rel(path)))
-    bundle = paths.load_json(paths.PLOT_BUNDLE)
-    sources = (paths.CORE_PROFILE, paths.CORE_DEFINITIONS, paths.PLOT_DEFINITIONS)
-    for key, source in zip(build_profiles.BUNDLE_KEYS, sources):
-        if bundle.get('definitions', {}).get(key) != paths.load_json(source):
-            fail('{}: embedded {} differs from {}'.format(rel(paths.PLOT_BUNDLE), key, rel(source)))
+    for comp in paths.profiles():
+        # frictionless fails a foreign key to a resource the package does not
+        # contain, even when every cell is blank: so a required table must not
+        # point at an optional one, and every target must be in the manifest.
+        required = {res['name']: res['required'] for res in comp.resources}
+        for res in comp.resources:
+            schema_path = comp.resource_schema_path(res)
+            if not schema_path:
+                continue
+            for fk in paths.load_json(schema_path).get('foreignKeys', []):
+                target = fk.get('reference', {}).get('resource') or res['name']
+                if target not in required:
+                    fail('{}: {} has a foreign key to {}, which the profile does not list'.format(
+                        comp.id, res['name'], target))
+                elif res['required'] and not required[target]:
+                    fail('{}: required table {} has a foreign key to optional table {}; '
+                         'put the link in an optional table'.format(comp.id, res['name'], target))
+        bundle = paths.load_json(comp.bundle_path)
+        for key, source in build_profiles.bundle_sources(comp):
+            if bundle.get('definitions', {}).get(key) != paths.load_json(source):
+                fail('{}: embedded {} differs from {}'.format(rel(comp.bundle_path), key, rel(source)))
 
 
 # -- 4 ------------------------------------------------------------------------
@@ -264,7 +301,10 @@ SPECIAL_VOCABS = {'species-groups': ['conceptID', 'prefLabel', 'broader', 'defin
                   # Taxa whose exact locations must not be published; a
                   # portal coarsens study areas that name one.
                   'sensitive-taxa': ['scientificName', 'taxonRank', 'reason', 'status',
-                                     'addedInVersion']}
+                                     'addedInVersion'],
+                  # Units fixed by a field name or name suffix (step 3 lint).
+                  'unit-suffixes': ['kind', 'match', 'unit', 'ucum', 'definition', 'status',
+                                    'addedInVersion']}
 
 
 def check_vocabularies():
@@ -356,24 +396,24 @@ def profile_for(document):
 
 
 def check_packages():
-    for directory in packages('valid') + packages('invalid'):
+    for comp, directory in owned_packages('valid') + owned_packages('invalid'):
         doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
-        canonical = profile_errors(doc, paths.PLOT_PROFILE, paths.offline_registry())
-        bundled = profile_errors(doc, paths.PLOT_BUNDLE, _dp2_only_registry())
+        canonical = profile_errors(doc, comp.profile_path, paths.offline_registry())
+        bundled = profile_errors(doc, comp.bundle_path, _dp2_only_registry())
         if canonical != bundled:
             fail('{}: canonical and bundled profiles disagree: {}'.format(
                 rel(directory), sorted(canonical ^ bundled)[:3]))
 
-    for directory in packages('valid'):
+    for comp, directory in owned_packages('valid'):
         doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
-        if profile_for(doc) != paths.PLOT_PROFILE:
-            fail('{}: $schema must be the plot profile URL'.format(rel(directory)))
-        for path, validator, message in sorted(profile_errors(doc, paths.PLOT_PROFILE, paths.offline_registry())):
+        if profile_for(doc) != comp.profile_path:
+            fail('{}: $schema must be the {} profile URL'.format(rel(directory), comp.id))
+        for path, validator, message in sorted(profile_errors(doc, comp.profile_path, paths.offline_registry())):
             fail('{}: profile: {} ({})'.format(rel(directory), message[:200], path or 'package'))
         for kind, resource, field, note, message in frictionless_errors(directory):
             fail('{}: {} {}'.format(rel(directory), kind, message[:200]))
 
-    for directory in packages('invalid'):
+    for comp, directory in owned_packages('invalid'):
         expected_path = os.path.join(directory, 'expected.yaml')
         if not os.path.isfile(expected_path):
             fail('{}: no expected.yaml'.format(rel(directory)))
@@ -382,7 +422,7 @@ def check_packages():
             expected = yaml.safe_load(fh)
         doc = paths.load_json(os.path.join(directory, 'datapackage.json'))
         if expected['error'] == 'profile-error':
-            found = [(p, v, m) for p, v, m in profile_errors(doc, paths.PLOT_PROFILE, paths.offline_registry())
+            found = [(p, v, m) for p, v, m in profile_errors(doc, comp.profile_path, paths.offline_registry())
                      if p == expected['path'] and v == expected['validator']]
         else:
             found = [e for e in frictionless_errors(directory)
@@ -551,7 +591,7 @@ def check_workbooks():
                         continue
                     doc = paths.load_json(os.path.join(out, 'datapackage.json'))
                     for path, validator, message in sorted(profile_errors(
-                            doc, profile_for(doc) or paths.PLOT_PROFILE, paths.offline_registry())):
+                            doc, profile_for(doc) or profile.component.profile_path, paths.offline_registry())):
                         fail('{} ({}): profile: {}'.format(rel(workbook), label, message[:200]))
                     for kind, resource, field, note, message in frictionless_errors(out):
                         fail('{} ({}): {} {}'.format(rel(workbook), label, kind, message[:200]))
@@ -561,6 +601,83 @@ def check_workbooks():
                         fail('{} ({}): rows differ from {}'.format(rel(workbook), label, rel(example)))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+# -- 11 -----------------------------------------------------------------------
+
+RULE_KEYS = ('id', 'title', 'layer', 'severity', 'applies_to', 'description', 'message',
+             'source', 'status')
+RULE_LAYERS = {'row', 'dataset', 'package', 'portal'}
+RULE_SEVERITIES = {'error', 'warning', 'behavior'}
+RULE_STATUSES = {'active', 'removed'}
+#: applies_to targets that are parts of the descriptor, not tables.
+PACKAGE_TARGETS = {'package', 'contributors', 'project', '$schema', 'profile',
+                   'rewi:generalize', 'rewi:sensitive'}
+
+
+def load_rules(path):
+    with open(path, encoding='utf-8') as fh:
+        return yaml.safe_load(fh) or []
+
+
+def rules_for(comp):
+    """{rule id: rule} of core plus one profile (what applies to its packages)."""
+    out = {}
+    for path in paths.core().rules_files() + comp.rules_files():
+        for rule in load_rules(path):
+            out[rule.get('id')] = rule
+    return out
+
+
+def check_rules():
+    """Rules files are the rules engine's input: required keys and allowed
+    values; ids unique across core and each profile; applies_to names a
+    resource (of its own profile, or of any profile for core rules) or a
+    package-level target; ``check`` names a check in checks.py, and every
+    check there has a rule; each invalid test's ``rule`` is an active rule."""
+    all_resources = {res['name'] for comp in paths.profiles() for res in comp.resources}
+    check_types = {cls.type for cls in (rewi_checks.unique_keys, rewi_checks.exclusive_minimum)}
+    checked = set()
+    for comp in paths.components():
+        own = ({res['name'] for res in comp.resources} if comp.kind == 'profile' else all_resources)
+        for path in comp.rules_files():
+            for rule in load_rules(path):
+                where = '{}: rule {}'.format(rel(path), rule.get('id'))
+                missing = [k for k in RULE_KEYS if k not in rule]
+                if missing:
+                    fail('{} lacks {}'.format(where, missing))
+                    continue
+                if rule['layer'] not in RULE_LAYERS:
+                    fail('{}: layer {!r}'.format(where, rule['layer']))
+                if not set(str(rule['severity']).split(' / ')) <= RULE_SEVERITIES:
+                    fail('{}: severity {!r}'.format(where, rule['severity']))
+                if rule['status'] not in RULE_STATUSES:
+                    fail('{}: status {!r}'.format(where, rule['status']))
+                for target in rule['applies_to']:
+                    if target != '*' and target not in own and target not in PACKAGE_TARGETS:
+                        fail('{}: applies_to {!r} is no resource of {}'.format(where, target, comp.id))
+                if 'check' in rule:
+                    if rule['check'] not in check_types:
+                        fail('{}: check {!r} is not in scripts/checks.py'.format(where, rule['check']))
+                    checked.add(rule['check'])
+    for name in sorted(check_types - checked):
+        fail('scripts/checks.py: check {} has no rule naming it'.format(name))
+    for comp in paths.profiles():
+        ids = []
+        for path in paths.core().rules_files() + comp.rules_files():
+            ids += [rule.get('id') for rule in load_rules(path)]
+        for dup in sorted({i for i in ids if ids.count(i) > 1}):
+            fail('{}: rule id {} appears more than once (core plus profile)'.format(comp.id, dup))
+        rules = rules_for(comp)
+        for directory in comp.package_dirs('invalid'):
+            expected_path = os.path.join(directory, 'expected.yaml')
+            if not os.path.isfile(expected_path):
+                continue
+            with open(expected_path, encoding='utf-8') as fh:
+                rid = (yaml.safe_load(fh) or {}).get('rule')
+            if rid is not None and rules.get(rid, {}).get('status') != 'active':
+                fail('{}: expected.yaml names rule {}, which is not an active rule of {}'.format(
+                    rel(directory), rid, comp.id))
 
 
 def main():
@@ -573,7 +690,8 @@ def main():
              ('6/7 packages', check_packages),
              ('8 privacy', check_privacy),
              ('9 released files', check_released),
-             ('10 workbook round trip', check_workbooks)]
+             ('10 workbook round trip', check_workbooks),
+             ('11 rules files', check_rules)]
     for title, step in steps:
         before = len(FAILURES)
         step()

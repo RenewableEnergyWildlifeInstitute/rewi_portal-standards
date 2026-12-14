@@ -15,7 +15,8 @@ using one of its templates:
 ## Making a change
 
 1. Branch from `main`.
-2. Edit only source files: definitions, table schemas, vocabularies, rules, manifest,
+2. Edit only source files: definitions, table schemas, vocabularies, rules, manifests
+   (`core/manifest.yaml`, `profiles/<id>/manifest.yaml`, which also hold the versions),
    `config.yaml`. The list of sources and generated files is in
    [architecture](docs/architecture.md#sources-and-generated-files).
 3. Run `python scripts/build_all.py` and commit the regenerated files. These include the
@@ -26,6 +27,14 @@ using one of its templates:
 4. Run `python scripts/check.py`. CI is not active yet (see [README](README.md#ci)), so
    this local run is the only check.
 5. Add a line to the component's `CHANGELOG.md` under the next version.
+
+## Adding a profile
+
+Make `profiles/<id>/` with a `manifest.yaml` (see
+[architecture](docs/architecture.md#manifests)), its definitions, table schemas, rules,
+at least one example package and invalid test packages. Use the core tables where they
+fit: a column one profile needs goes in a profile table linked to the core table, not in
+the core schema. Then run `build_all.py` and `check.py`; no script needs changing.
 
 ## Rules for content
 

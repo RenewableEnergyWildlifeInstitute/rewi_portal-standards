@@ -32,4 +32,52 @@
   vocabulary values instead of an `enum`.
 - The plot profile was renamed from "SolSource Established Plot" (`solsource-plot`) to
   "REWI Solar Observational" (`rewi-solar-observational`) before its first release; core
-  files are unchanged except for text that names the profile.
+  files are unchanged except for text that names the profile. It was then renamed
+  "REWI Observational" (`rewi-observational`), still before its first release, because its
+  surveys take place at solar, wind and transmission sites and at reference sites.
+- **Multi-profile layout.** Core has a `manifest.yaml` with its id, version and the
+  package-level shape (a JSON Schema fragment); `config.yaml` keeps only `BASE_URL`. The
+  build finds every profile by its `profiles/<id>/manifest.yaml`, so no profile is named
+  in the scripts.
+- **Protocol is core.** New definition `protocol` (`id` required; `title`, `description`,
+  `methodReference`, `targetTaxaComplete`). The core profile requires `protocol` and
+  `targetTaxonomic`; each profile adds its own protocol fields.
+- **Requirements every profile had are now core.** A contributor requires `roles`, a taxon
+  (in `taxonomic` and `targetTaxonomic`) requires `taxonRank`, and `project` requires
+  `individualAnimals`. A Data Package v1 `role` alone no longer passes.
+- **Shared location tables.** `locations` (without plot dimensions), `location_groups`,
+  `location_habitats`, `location_facilities` and `location_management` moved here from
+  REWI Observational. Their rules moved with them (D07–D10, D22b, D31–D33), as did
+  the rules that apply to every profile: D02, R14 (now with `check:` naming the
+  `checks.py` check), R02 (every datetime field) and R10 (both covariate tables). Rule IDs
+  are unchanged.
+- New vocabularies for REWI Passive Acoustic: `deployment-end-reasons`,
+  `acoustic-target-groups`, `microphone-orientations`, `microphone-mounts`,
+  `recording-modes`, `classification-methods`, `review-scopes`, `acoustic-software`,
+  `acoustic-label-types`, `acoustic-score-types`, `review-outcomes`, `presence-methods`;
+  `clutter-types` and `water-types` are headers only (open item `nabat-vocabularies`).
+- `vocabularies/unit-suffixes.csv`: the field-name suffixes and names that fix a unit, with
+  UCUM codes where the mapping is unambiguous. `check.py` reads it, so the list is no
+  longer hardcoded. Adds `_Hz`, `_dB` and `_dBVPa`.
+- **Reference sites:** new table `site_references` (`referenceSiteID`,
+  `infrastructureSiteID`, `comparisonType`; many-to-many) and vocabulary
+  `comparison-types` (`pairedControl`, `unpairedControl`). A reference site keeps a
+  land-cover or management `siteType`. Rules D34 and D35.
+- **Infrastructure beyond solar:**
+  - new tables `transmission_lines` (with `hifldLineID` and `voltage_kV`) and `turbines`
+    (with `uswtdbCaseID`, hub height, rotor diameter);
+  - link tables `location_turbines` and `location_transmission_lines`;
+  - `trackingType` and `panelDensity` moved from `location_facilities` into a new
+    `location_solar_arrays` table;
+  - `facility-elements` gains `turbine`, `metTower`, `collectionLine`, `substation`,
+    `transmissionStructure` and `rightOfWay`;
+  - new vocabularies `current-types` and `transmission-structure-types`;
+  - `microphone-mounts` gains `transmissionStructure`;
+  - the `_kV` unit suffix;
+  - rules D36 to D38;
+  - D03, D05 and D08 are reworded for solar, wind and transmission; D04 moved to core and
+    now counts from the first data collected (a survey or a deployment).
+- One `siteType` per site: a plant with both wind and solar is two sites sharing
+  `eiaPlantCode` (descriptions and rule D05).
+- `check.py` lint: a required table must not have a foreign key to an optional table,
+  because frictionless rejects a key to a resource the package does not contain.

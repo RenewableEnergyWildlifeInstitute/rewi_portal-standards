@@ -1,0 +1,2 @@
+transmissionLineID,siteID,hifldLineID,voltage_kV,currentType,structureType,rightOfWayWidth_m,lineComments
+TL-01,SITE-T,,230,AC,latticeTower,45,

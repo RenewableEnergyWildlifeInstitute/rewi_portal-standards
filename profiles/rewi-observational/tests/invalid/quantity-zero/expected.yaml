@@ -1,0 +1,5 @@
+error: "constraint-error"
+resource: "observations"
+field: "quantity"
+note: "exclusiveMinimum"
+rule: "R14"

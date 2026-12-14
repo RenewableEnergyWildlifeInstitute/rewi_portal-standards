@@ -7,7 +7,8 @@
     "contributor": {
       "type": "object",
       "required": [
-        "title"
+        "title",
+        "roles"
       ],
       "properties": {
         "title": {
@@ -84,7 +85,8 @@
       "required": [
         "id",
         "title",
-        "samplingDesign"
+        "samplingDesign",
+        "individualAnimals"
       ],
       "properties": {
         "id": {
@@ -119,6 +121,36 @@
         },
         "individualAnimals": {
           "type": "boolean"
+        }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "description": "How the data were collected. Every REWI package has one; each profile adds the fields its method needs.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{2,100}$",
+          "description": "Short code for the protocol, unique within the project; part of the package name (rule P01)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "methodReference": {
+          "type": "string",
+          "format": "uri",
+          "description": "A URI for the written method, e.g. a DOI or protocol document."
+        },
+        "targetTaxaComplete": {
+          "type": "boolean",
+          "description": "true if every detection of every target taxon (targetTaxonomic) is in the package; false if some were left out."
         }
       }
     },
@@ -265,7 +297,8 @@
     "taxon": {
       "type": "object",
       "required": [
-        "scientificName"
+        "scientificName",
+        "taxonRank"
       ],
       "properties": {
         "scientificName": {

@@ -1,0 +1,5 @@
+error: "constraint-error"
+resource: "location_dimensions"
+field: "length_m"
+note: "exclusiveMinimum"
+rule: "R14"
