@@ -235,8 +235,12 @@ The rules files are the input of the rules engine, which will live in ckanext-va
   rules files. Rule IDs are unique across that set.
 - A rule applies to the `applies_to` tables the package actually has. `'*'` means every
   table; `package`, `contributors` and the like mean parts of the descriptor.
-- An optional `check:` names the frictionless check in `scripts/checks.py` that already
-  enforces the rule: `rewi-unique-keys` (D02) and `rewi-exclusive-minimum` (R14).
+- Every active rule names its check in `check:` (`rewi-…`, unique across all rules files),
+  for example `rewi-deployment-times-are-in-order`. The engine implements each check
+  under that name; `scripts/checks.py` already implements two of them,
+  `rewi-unique-keys` (D02) and `rewi-exclusive-minimum` (R14).
+- A rule has one severity. A condition that is partly an error and partly a warning is
+  two rules (R04 and R17, D30 and D40).
 - Message placeholders: `{file}`, `{row}`, `{column}`, `{value}` and any column name are
   filled in by the validator. Any other placeholder is a value the rule computes.
 - Each invalid test package's `expected.yaml` may name its `rule:`. The invalid packages

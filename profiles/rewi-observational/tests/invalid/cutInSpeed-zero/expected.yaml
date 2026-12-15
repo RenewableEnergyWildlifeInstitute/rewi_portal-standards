@@ -1,0 +1,5 @@
+error: "constraint-error"
+resource: "curtailment_regimes"
+field: "cutInSpeed_mps"
+note: "exclusiveMinimum"
+rule: "R14"

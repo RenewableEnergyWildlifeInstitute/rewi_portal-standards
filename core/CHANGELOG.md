@@ -81,3 +81,15 @@
   `eiaPlantCode` (descriptions and rule D05).
 - `check.py` lint: a required table must not have a foreign key to an optional table,
   because frictionless rejects a key to a resource the package does not contain.
+- **Wind-turbine curtailment:** new table `curtailment_regimes` (season dates; daily start
+  and end as a reference point plus an offset in minutes; cut-in speed; feathering below
+  cut-in) and many-to-many table `turbine_curtailment_regimes`; vocabulary
+  `time-references`; unit suffix `_mps` (m/s); rule D39.
+- **Simpler location groups:** a `pair` is two or more matched locations, on one site or
+  across sites. A location may be in several groups of one type (primary key
+  `locationID`, `groupType`, `groupID`). Rule D33 (exactly two) is removed. Comparisons
+  between clusters, or with reference sites, are made by grouping, with no comparisons
+  table.
+- **Rules:** every active rule names its check (`check:`, unique). R04 and D30 are split
+  so that each rule has one severity: R17 (dates before 1980) and D40 (shape far from
+  its location) are the warnings.

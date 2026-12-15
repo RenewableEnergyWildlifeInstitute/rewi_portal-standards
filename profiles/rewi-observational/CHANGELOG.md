@@ -75,3 +75,8 @@
   optional). New valid test `infrastructure-and-reference`, and invalid tests
   `comparisonType-unknown` and `location_turbines-orphan-turbineID`. The user guide gains
   "Reference sites"; the workbook guide covers the new sheets.
+- Lists the curtailment tables (`curtailment_regimes`, `turbine_curtailment_regimes`).
+  The guides describe `pair` as two or more matched locations, possibly across sites.
+  R04 is split into R04 (future dates, error) and R17 (before 1980, warning), and D30 into
+  D30 (errors) and D40 (warning). D06 is retitled "Location dimensions fit the area type".
+  New invalid test `cutInSpeed-zero`.

@@ -220,10 +220,16 @@ plot or the length of the transect, so it is not Darwin Core
 ## Location groups
 
 `location_groups` puts locations into groups for analysis. A `block` holds locations laid
-out so that each treatment or condition being compared appears in it; a `pair` is exactly
-two locations matched to be compared with each other (rule D33), such as a plot in the
-array and its reference plot outside the fence; a `cluster` holds locations close enough
-that their results are not independent. A location can belong to one group of each type.
+out so that each treatment or condition being compared appears in it; a `pair` is two or
+more locations matched to be compared with each other; a `cluster` holds locations close
+enough that their results are not independent. A group may span sites, and a location
+may be in several groups, including several of one type (one row per location and group).
+
+Comparisons need no other table. For example, to compare a cluster of points on a
+facility with a cluster of points on a restored-habitat reference site: give each set its
+own `cluster` group, and put every point of both in one `pair` group. Which members are
+references follows from their site (a reference site listed in `site_references`) or from
+`facilityElement` `notOnFacility`.
 
 ## Habitat classes
 

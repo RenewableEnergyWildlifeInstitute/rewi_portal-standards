@@ -15,3 +15,4 @@
   `location_solar_arrays`, `location_turbines` and `location_transmission_lines` (all
   optional), so detectors at wind turbines, on transmission structures and at reference
   sites are described the same way as in REWI Observational.
+- Lists the curtailment tables, so acoustic data at wind turbines can record curtailment.

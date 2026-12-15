@@ -14,6 +14,7 @@
   message: 'deployments.csv, row {row}: deploymentEnd must be after deploymentStart, and retrievalDate
     not before deploymentEnd.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-deployment-times-are-in-order
   status: active
 - id: AC02
   title: Every deployment says why it ended
@@ -25,6 +26,7 @@
     while recording) can be told from missing data.
   message: 'deployments.csv, row {row}: say why recording stopped in deploymentEndReason.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-every-deployment-says-why-it-ended
   status: active
 - id: AC03
   title: A deployment is on its station's site
@@ -36,6 +38,7 @@
   description: A deployment's siteID equals the siteID of its station in locations.
   message: 'deployments.csv, row {row}: siteID {siteID} differs from the site of station {locationID}.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-a-deployment-is-on-its-stations-site
   status: active
 - id: AC04
   title: One detector, one deployment at a time
@@ -47,6 +50,7 @@
   message: 'deployments.csv, row {row}: detector {detectorSerial} is already deployed at that time (row
     {other_row}).'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-one-detector-one-deployment-at-a-time
   status: active
 - id: AC05
   title: Recordings and nights fall within their deployment
@@ -62,6 +66,7 @@
     before deploymentEnd's morning).
   message: '{file}, row {row}: {column} {value} is outside deployment {deploymentID}.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-recordings-and-nights-fall-within-their-deployment
   status: active
 - id: AC06
   title: Taxon labels name a taxon
@@ -73,6 +78,7 @@
     noise.
   message: 'identifications.csv, row {row}: for labelType {labelType}, scientificName must be {requirement}.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-taxon-labels-name-a-taxon
   status: active
 - id: AC07
   title: Review fields go together
@@ -86,6 +92,7 @@
   message: '{file}, row {row}: fill in {column} only for a review run (one with reviewsRunID), and always
     for one.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-review-fields-go-together
   status: active
 - id: AC08
   title: A review points at the row it judged
@@ -99,6 +106,7 @@
   message: 'identifications.csv, row {row}: reviewOfIdentificationID must name a row of run {reviewsRunID}
     for recording {recordingID} (blank for added).'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-a-review-points-at-the-row-it-judged
   status: active
 - id: AC09
   title: Review outcomes fit the labels
@@ -111,6 +119,7 @@
   message: 'identifications.csv, row {row}: reviewOutcome {reviewOutcome} does not fit the label of row
     {reviewOfIdentificationID}.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-review-outcomes-fit-the-labels
   status: active
 - id: AC10
   title: One primary automated run per recording
@@ -124,6 +133,7 @@
   message: 'recordings.csv, recording {recordingID}: its automated labels must come from exactly one primary
     run.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-one-primary-automated-run-per-recording
   status: active
 - id: AC11
   title: Probabilities only after calibration
@@ -138,6 +148,7 @@
   message: 'identifications.csv, row {row}: classificationProbability needs a calibration (classificationScoreType
     calibratedProbability, named in the run''s settings).'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-probabilities-only-after-calibration
   status: active
 - id: AC12
   title: Manual runs name the analyst
@@ -148,6 +159,7 @@
   description: analystID is required when classificationMethod is manual.
   message: 'classification_runs.csv, row {row}: give the analyst''s code in analystID for a manual run.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-manual-runs-name-the-analyst
   status: active
 - id: AC13
   title: Intervals fit in the file
@@ -161,6 +173,7 @@
   message: 'identifications.csv, row {row}: the interval {intervalStart_s}–{intervalEnd_s} s does not
     fit recording {recordingID}.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-intervals-fit-in-the-file
   status: active
 - id: AC14
   title: The final answer is derived
@@ -175,4 +188,5 @@
     the final row; checks, warehouse and exports derive it the same way (design 4.10).
   message: 'Recording {recordingID}: final answer {labels}, from run {classificationRunID}.'
   source: docs/design/rewi-passive-acoustic.md, section 5
+  check: rewi-the-final-answer-is-derived
   status: active

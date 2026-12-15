@@ -105,6 +105,16 @@
       "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/turbines-table-schema.json"
     },
     {
+      "name": "curtailment_regimes",
+      "path": "curtailment_regimes.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/curtailment_regimes-table-schema.json"
+    },
+    {
+      "name": "turbine_curtailment_regimes",
+      "path": "turbine_curtailment_regimes.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/turbine_curtailment_regimes-table-schema.json"
+    },
+    {
       "name": "site_references",
       "path": "site_references.csv",
       "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/site_references-table-schema.json"

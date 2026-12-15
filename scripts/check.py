@@ -30,8 +30,9 @@
     values (1.0, dates, booleans) convert to the text the schemas expect.
 11. Rules files: required keys, allowed layer/severity/status, ids unique
     across core and each profile, applies_to names a resource or package
-    target, ``check`` names a check in checks.py (and every check has a
-    rule), and an invalid test's ``rule`` is an active rule of its profile.
+    target, every active rule has a unique check name (and every check in
+    checks.py is named by a rule), and an invalid test's ``rule`` is an active
+    rule of its profile.
 Also: the canonical profile (resolved from this repository) and the bundled
 profile (no REWI URL resolvable) report the same issues for every package.
 
@@ -611,6 +612,9 @@ RULE_LAYERS = {'row', 'dataset', 'package', 'portal'}
 RULE_SEVERITIES = {'error', 'warning', 'behavior'}
 RULE_STATUSES = {'active', 'removed'}
 #: applies_to targets that are parts of the descriptor, not tables.
+#: Every active rule names its check; the rules engine (or scripts/checks.py)
+#: implements the check under that name.
+CHECK_NAME = re.compile(r'^rewi-[a-z0-9]+(-[a-z0-9]+)*$')
 PACKAGE_TARGETS = {'package', 'contributors', 'project', '$schema', 'profile',
                    'rewi:generalize', 'rewi:sensitive'}
 
@@ -633,11 +637,12 @@ def check_rules():
     """Rules files are the rules engine's input: required keys and allowed
     values; ids unique across core and each profile; applies_to names a
     resource (of its own profile, or of any profile for core rules) or a
-    package-level target; ``check`` names a check in checks.py, and every
-    check there has a rule; each invalid test's ``rule`` is an active rule."""
+    package-level target; every active rule names its check (``check``, unique,
+    ``rewi-…``), and every check in checks.py is named by a rule; each invalid test's ``rule`` is an active rule."""
     all_resources = {res['name'] for comp in paths.profiles() for res in comp.resources}
     check_types = {cls.type for cls in (rewi_checks.unique_keys, rewi_checks.exclusive_minimum)}
     checked = set()
+    check_names = {}
     for comp in paths.components():
         own = ({res['name'] for res in comp.resources} if comp.kind == 'profile' else all_resources)
         for path in comp.rules_files():
@@ -656,10 +661,17 @@ def check_rules():
                 for target in rule['applies_to']:
                     if target != '*' and target not in own and target not in PACKAGE_TARGETS:
                         fail('{}: applies_to {!r} is no resource of {}'.format(where, target, comp.id))
-                if 'check' in rule:
-                    if rule['check'] not in check_types:
-                        fail('{}: check {!r} is not in scripts/checks.py'.format(where, rule['check']))
-                    checked.add(rule['check'])
+                name = rule.get('check')
+                if rule['status'] == 'active' and not name:
+                    fail('{}: an active rule needs a check name ("check:")'.format(where))
+                if name is not None:
+                    if not isinstance(name, str) or not CHECK_NAME.match(name):
+                        fail('{}: check {!r} must match {}'.format(where, name, CHECK_NAME.pattern))
+                    elif name in check_names:
+                        fail('{}: check {} is also the check of rule {}'.format(where, name, check_names[name]))
+                    else:
+                        check_names[name] = rule['id']
+                    checked.add(name)
     for name in sorted(check_types - checked):
         fail('scripts/checks.py: check {} has no rule naming it'.format(name))
     for comp in paths.profiles():

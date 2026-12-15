@@ -107,6 +107,44 @@
                 ],
                 "properties": {
                   "name": {
+                    "const": "curtailment_regimes"
+                  },
+                  "path": {
+                    "const": "curtailment_regimes.csv"
+                  },
+                  "schema": {
+                    "const": "https://standards.rewi.org/core/1.0.0/table-schemas/curtailment_regimes-table-schema.json"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name",
+                  "path",
+                  "schema"
+                ],
+                "properties": {
+                  "name": {
+                    "const": "turbine_curtailment_regimes"
+                  },
+                  "path": {
+                    "const": "turbine_curtailment_regimes.csv"
+                  },
+                  "schema": {
+                    "const": "https://standards.rewi.org/core/1.0.0/table-schemas/turbine_curtailment_regimes-table-schema.json"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name",
+                  "path",
+                  "schema"
+                ],
+                "properties": {
+                  "name": {
                     "const": "site_references"
                   },
                   "path": {

@@ -57,22 +57,24 @@ there when you reach it.
 | 1 | `sites` | always | a study site: an infrastructure site (solar, wind, transmission) or a reference or other site |
 | 2 | `site_facilities` | for every site whose `siteType` is `solarFacility` or `windFacility` (rule D03) | the solar or wind facility at a site |
 | 3 | `transmission_lines` | for every site whose `siteType` is `transmission` (rule D36) | a transmission line on a transmission site |
-| 4 | `turbines` | when a location is at a wind turbine (rule D37) | a wind turbine that a location refers to |
-| 5 | `site_references` | for every reference site | which infrastructure site a reference site is compared with |
-| 6 | `taxa` | always | a taxon named anywhere in the workbook |
-| 7 | `locations` | always | an established plot, transect or point |
-| 8 | `location_dimensions` | when the area type needs a dimension (rule D06) | the design dimensions of one location |
-| 9 | `location_groups` | optional | a location's membership in a block, pair or cluster |
-| 10 | `location_habitats` | optional | one habitat class at a location (up to three per location) |
-| 11 | `location_facilities` | optional | ground details at a location on infrastructure |
-| 12 | `location_solar_arrays` | optional | solar-array details at a location inside an array |
-| 13 | `location_turbines` | for locations with `facilityElement` `turbine` (rule D37) | the turbine a location is at |
-| 14 | `location_transmission_lines` | for locations with `facilityElement` `transmissionStructure` or `rightOfWay` (rule D36) | the line a location is on |
-| 15 | `location_management` | optional | one vegetation management period of a location |
-| 16 | `surveys` | always | one survey visit, including visits with no detections |
-| 17 | `survey_covariates` | optional | one weather or other condition recorded for a survey |
-| 18 | `observations` | always (header only when nothing was detected) | one detection during a survey |
-| 19 | `opportunistic_observations` | optional | one sighting made outside a survey |
+| 4 | `turbines` | when a location is at a wind turbine, or turbines were curtailed (rule D37) | a wind turbine that a location or curtailment regime refers to |
+| 5 | `curtailment_regimes` | when turbines were curtailed (rule D39) | one curtailment regime |
+| 6 | `turbine_curtailment_regimes` | with `curtailment_regimes` | a turbine that followed a regime |
+| 7 | `site_references` | for every reference site | which infrastructure site a reference site is compared with |
+| 8 | `taxa` | always | a taxon named anywhere in the workbook |
+| 9 | `locations` | always | an established plot, transect or point |
+| 10 | `location_dimensions` | when the area type needs a dimension (rule D06) | the design dimensions of one location |
+| 11 | `location_groups` | optional | a location's membership in one block, pair or cluster |
+| 12 | `location_habitats` | optional | one habitat class at a location (up to three per location) |
+| 13 | `location_facilities` | optional | ground details at a location on infrastructure |
+| 14 | `location_solar_arrays` | optional | solar-array details at a location inside an array |
+| 15 | `location_turbines` | for locations with `facilityElement` `turbine` (rule D37) | the turbine a location is at |
+| 16 | `location_transmission_lines` | for locations with `facilityElement` `transmissionStructure` or `rightOfWay` (rule D36) | the line a location is on |
+| 17 | `location_management` | optional | one vegetation management period of a location |
+| 18 | `surveys` | always | one survey visit, including visits with no detections |
+| 19 | `survey_covariates` | optional | one weather or other condition recorded for a survey |
+| 20 | `observations` | always (header only when nothing was detected) | one detection during a survey |
+| 21 | `opportunistic_observations` | optional | one sighting made outside a survey |
 
 **How tables link.** Each table has an identifier column, its *key*, underlined in red in
 the header (for example `siteID`, `locationID`, `surveyID`; in `taxa` it is
@@ -218,6 +220,16 @@ use **Paste Special → Values**, then check the pasted cells against the header
 - List a turbine in `turbines` only when a location refers to it (in
   `location_turbines`). `uswtdbCaseID` is its `case_id` in the US Wind Turbine Database.
 
+### curtailment_regimes and turbine_curtailment_regimes
+
+One `curtailment_regimes` row per regime: the season (`startDate` to `endDate`, both days
+included), the daily window, the cut-in speed and whether blades were feathered below it.
+The daily start and end are each a reference point plus minutes: `sunset` and `-30` is
+30 minutes before sunset; `sunrise` and `30` is 30 minutes after sunrise. For a fixed
+clock time, use `localMidnight` and the minutes after midnight (`1200` is 20:00). List the
+turbines that followed each regime in `turbine_curtailment_regimes`, one row per turbine and
+regime. Every one of those turbines needs a row in `turbines`.
+
 ### site_references (reference sites)
 
 A **reference site** is a site without infrastructure, typed by its land cover or
@@ -232,7 +244,7 @@ with. Give it one row per infrastructure site it is a reference for:
 Every location on a reference site has `facilityElement` `notOnFacility`. A reference plot
 **on the infrastructure site itself** (for example just outside the fence) is not a
 reference site. It is a location on that site with `facilityElement` `notOnFacility`,
-grouped in `location_groups` (usually a `pair`) with the location it is compared with.
+grouped in a `location_groups` `pair` with the locations it is compared with.
 
 ### locations
 
@@ -256,13 +268,14 @@ grouped in `location_groups` (usually a `pair`) with the location it is compared
 
 ### location_groups
 
-One row per location and group type; locations with the same `groupType` and `groupID`
-form one group. A location can belong to one group of each type.
+One row per location and group; locations with the same `groupType` and `groupID` form one
+group, whatever site they are on. A location can be in several groups, even several of one
+type (for example a reference plot matched with two facilities).
 
 | groupType | Use it for |
 | --- | --- |
-| `block` | Locations laid out together so that each treatment or condition being compared (under panels, between rows, off-site reference) appears in the block |
-| `pair` | **Exactly two** locations matched to be compared with each other, for example a plot inside the array and its reference plot outside the fence (rule D33) |
+| `block` | Locations laid out together so that each treatment or condition being compared (under panels, between rows, reference) appears in the block |
+| `pair` | **Two or more** locations matched to be compared with each other, on one site or across sites: for example a plot inside the array and its reference plot outside the fence, or all points of a cluster on the facility plus all points of a cluster on a reference site |
 | `cluster` | Locations close enough that their results are not independent (points along one transect, plots in one field), with no design intent |
 
 ### location_habitats
@@ -417,7 +430,6 @@ through the rules for the sheets you filled in. The ones crews most often miss:
 | D10 | habitat cover of one location adds up to 100 or less |
 | D13 | `detectionsRecorded` is `true` exactly when the survey has observations |
 | D31, D32 | `mowingsPerYear` and `managementMethods` fit together |
-| D33 | every pair has exactly two locations |
 | R02 | every date-time has a `±hh:mm` offset, not `Z` |
 | R12 | `areaReductionReason` is filled in when `proportionSearched` is below 1 |
 | R16 | globe temperature rows have an `instrument` and `source` `inSituMeasurement` |

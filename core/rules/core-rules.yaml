@@ -9,8 +9,9 @@
 # applies_to: resource names, applied where the profile has them; '*' means every
 #           table; package-level targets: package, contributors, project, $schema,
 #           profile, rewi:generalize, rewi:sensitive
-# check:    (optional) the frictionless check that enforces the rule: a Check.type
-#           in scripts/checks.py. A rule without one waits for the rules engine.
+# check:    the name of the check that enforces the rule (rewi-…, unique; required on
+#           active rules). scripts/checks.py implements rewi-unique-keys and
+#           rewi-exclusive-minimum; the rules engine implements the rest by name.
 # message:  {file}, {row}, {column}, {value} and any column name of the table are
 #           filled in by the validator; other placeholders are values the rule
 #           computes, named in its description.
@@ -23,6 +24,7 @@
   description: At least one contributor has contact in roles (or role, the Data Package v1 spelling) and an email address.
   message: "Package metadata: add a contributor with the role 'contact' and an email address."
   source: build plan 8.1
+  check: rewi-a-contact-with-an-email-address
   status: active
 
 - id: M02
@@ -33,6 +35,7 @@
   description: A contributor with givenName also has familyName, and the reverse.
   message: "Package metadata, contributor {index}: fill in both givenName and familyName, or neither."
   source: build plan 8.1
+  check: rewi-given-and-family-names-come-together
   status: active
 
 - id: M03
@@ -43,6 +46,7 @@
   description: The package's $schema (or profile) matches the package type the portal recorded for it.
   message: "This package names the profile {profile}, but it was submitted as {package_type}. Choose the matching package type or fix $schema."
   source: build plan 8.1
+  check: rewi-profile-matches-the-package-type
   status: active
 
 - id: R05
@@ -53,6 +57,7 @@
   description: eiaPlantCode is filled in if and only if eiaStatus is assigned.
   message: "site_facilities.csv, row {row}: fill in eiaPlantCode when eiaStatus is 'assigned', otherwise leave it blank."
   source: B-01
+  check: rewi-eia-plant-code-matches-its-status
   status: active
 
 - id: R06
@@ -63,6 +68,7 @@
   description: constructionStartDate is on or before commercialOperationDate.
   message: "site_facilities.csv, row {row}: constructionStartDate must be on or before commercialOperationDate."
   source: build plan 8.1
+  check: rewi-construction-starts-before-commercial-operation
   status: active
 
 - id: D03
@@ -73,6 +79,7 @@
   description: Every site whose siteType is solarFacility or windFacility has one site_facilities row; no other site has one (transmission sites use transmission_lines, rule D36).
   message: "sites.csv, site {siteID}: solar and wind sites need one row in site_facilities.csv, and other sites must have none."
   source: build plan 8.1
+  check: rewi-solar-and-wind-sites-have-exactly-one-facility-row
   status: active
 
 - id: D05
@@ -83,6 +90,7 @@
   description: eiaPlantCode exists in the pinned EIA plant list (EIA-860 plus EIA-860M), and the plant has generators of the site's technology (solar for solarFacility, wind for windFacility). A plant with both is two sites, one per siteType, sharing eiaPlantCode.
   message: "site_facilities.csv, row {row}: plant code {eiaPlantCode} is not in the EIA plant list, or its technology does not match the site's siteType."
   source: build plan 8.1
+  check: rewi-eia-plant-code-exists-and-matches-the-technology
   status: active
 
 - id: D22a
@@ -93,6 +101,7 @@
   description: Site coordinates fall inside the bounding box of stateCode.
   message: "sites.csv, row {row}: latitude/longitude are outside {stateCode}. Check the coordinates and stateCode, and that longitude is negative in the western hemisphere."
   source: build plan 8.1
+  check: rewi-site-inside-its-state
   status: active
 
 - id: D24
@@ -103,6 +112,7 @@
   description: Each taxa name is found in the pinned taxonomic backbone at its stated rank.
   message: "taxa.csv, row {row}: '{scientificName}' was not found at rank {taxonRank} in the taxonomic backbone. Check the spelling and rank."
   source: build plan 8.1
+  check: rewi-taxon-names-found-in-the-backbone
   status: active
 
 - id: P01
@@ -117,6 +127,7 @@
     self-tests each against the files.
   message: "The portal fills in {property} from your files."
   source: build plan 8.1
+  check: rewi-derived-package-metadata
   status: active
 
 - id: P02
@@ -127,6 +138,7 @@
   description: Round rewi:generalize fields and location_geometries to coordinatePrecision before publishing or deriving spatial; coarser for listed species.
   message: "Coordinates in {resource} are published rounded to {precision} degrees."
   source: build plan 8.1
+  check: rewi-generalize-coordinates-before-publication
   status: active
 
 - id: P03
@@ -137,6 +149,7 @@
   description: Fields marked rewi:sensitive are withheld from public outputs.
   message: "{resource}.{field} is withheld from public outputs."
   source: build plan 8.1
+  check: rewi-withhold-sensitive-fields
   status: active
 
 - id: P04
@@ -147,6 +160,7 @@
   description: Pin every reference list (EIA plants, taxonomic backbone, conservation lists) and record its version for each upload.
   message: "Checked against {list} version {version}."
   source: build plan 8.1
+  check: rewi-pin-reference-lists
   status: active
 
 - id: P05
@@ -157,6 +171,7 @@
   description: Errors block publication; warnings publish with a visible flag.
   message: "This package has {count} warnings; it is published with a warning flag."
   source: build plan 8.1
+  check: rewi-errors-block-warnings-flag
   status: active
 
 - id: P06
@@ -167,6 +182,7 @@
   description: Every message names the file, row, column, rule and fix in plain language.
   message: "(applies to every message)"
   source: build plan 8.1
+  check: rewi-plain-language-messages
   status: active
 
 - id: P07
@@ -179,6 +195,7 @@
     title, description, path and samplingDesign from it. TODO(project-sampling-design).
   message: "Project '{project.id}' was not found. Choose an existing project or ask a portal administrator to create it."
   source: build plan 8.1
+  check: rewi-project-exists-in-the-portal
   status: active
 
 - id: P08
@@ -189,6 +206,7 @@
   description: Look up conservation status by scientificName from pinned lists.
   message: "'{scientificName}' is listed as {status} on {list}."
   source: build plan 8.1
+  check: rewi-conservation-status-lookup
   status: active
 
 # Shared location tables (moved from the REWI Observational rules with
@@ -204,6 +222,7 @@
   message: 'locations.csv, row {row}: parentLocationID {parentLocationID} is on a different site, or the
     parent links loop.'
   source: build plan 8.2
+  check: rewi-parent-location-on-the-same-site-no-cycles
   status: active
 
 - id: D08
@@ -217,6 +236,7 @@
   message: 'location_facilities.csv, row {row}: location {locationID} is not on infrastructure. Remove
     the row.'
   source: build plan 8.2
+  check: rewi-facility-rows-only-for-locations-on-infrastructure
   status: active
 
 - id: D09
@@ -229,6 +249,7 @@
   message: 'location_management.csv, row {row}: this period overlaps another for {locationID}, or ends
     before it starts.'
   source: build plan 8.2
+  check: rewi-management-periods-do-not-overlap
   status: active
 
 - id: D10
@@ -240,6 +261,7 @@
   description: Habitat percentCover for one location sums to 100 or less.
   message: 'location_habitats.csv: percentCover for {locationID} adds up to {total}, more than 100.'
   source: build plan 8.2
+  check: rewi-habitat-cover-adds-up
   status: active
 
 - id: D22b
@@ -252,6 +274,7 @@
   description: A location is more than 5 km from its site centroid.
   message: 'locations.csv, row {row}: {locationID} is {distance_km} km from site {siteID}. Check the coordinates.'
   source: build plan 8.2
+  check: rewi-location-near-its-site
   status: active
 
 - id: D31
@@ -264,6 +287,7 @@
   message: 'location_management.csv, row {row}: give mowingsPerYear when the methods include mown or
     hayed, and only then.'
   source: user decision 2026-12-10
+  check: rewi-cutting-frequency-given-for-mown-or-hayed-periods
   status: active
 
 - id: D32
@@ -276,6 +300,7 @@
   message: 'location_management.csv, row {row}: list each method once, and use none or hardSurface on
     its own.'
   source: user decision 2026-12-10
+  check: rewi-management-methods-are-consistent
   status: active
 
 - id: D33
@@ -284,10 +309,12 @@
   severity: error
   applies_to:
   - location_groups
-  description: Every group with groupType pair has exactly two locations.
+  description: 'Removed 2026-12-14: a pair is now two or more matched locations, possibly across sites, so
+    that N-way matched sets (e.g. a cluster on a facility with a cluster on a reference site) need no
+    comparisons table. Was: every group with groupType pair has exactly two locations.'
   message: 'location_groups.csv: pair {groupID} has {count} location(s); a pair has exactly two.'
-  source: user decision 2026-12-10
-  status: active
+  source: user decision 2026-12-10; removed by user decision 2026-12-14
+  status: removed
 
 # Checks on every table (enforced by scripts/checks.py; moved from the
 # REWI Observational rules, IDs unchanged).
@@ -333,6 +360,7 @@
   message: '{file}, row {row}, {column}: write local time with its UTC offset, e.g. 2023-03-02T07:30:00-08:00,
     not ''Z''.'
   source: build plan 8.2
+  check: rewi-times-carry-a-local-utc-offset
   status: active
 
 - id: R10
@@ -347,6 +375,7 @@
     above air temperature); relativeHumidity 0–100.
   message: '{file}, row {row}: {variable} must be in {expected_unit} and within its range.'
   source: build plan 8.2
+  check: rewi-covariate-values-are-in-range
   status: active
 
 - id: D04
@@ -357,6 +386,7 @@
   description: eiaStatus is notYetAssigned while commercialOperationDate is before the first data were collected at the site (the first survey, deployment or other dated record of the profile). Moved from the REWI Observational rules, ID unchanged.
   message: "site_facilities.csv, row {row}: the facility was operating before data collection began but has no EIA plant code yet. Check eiaStatus."
   source: build plan 8.2
+  check: rewi-facility-in-operation-without-a-plant-code
   status: active
 
 # Reference sites and infrastructure (solar, wind, transmission).
@@ -369,6 +399,7 @@
   description: infrastructureSiteID names a site whose siteType is solarFacility, windFacility or transmission.
   message: "site_references.csv, row {row}: {infrastructureSiteID} is not a solar, wind or transmission site."
   source: reference-site decision 2026-12-14
+  check: rewi-a-reference-is-for-an-infrastructure-site
   status: active
 
 - id: D35
@@ -379,6 +410,7 @@
   description: referenceSiteID names a site whose siteType is not solarFacility, windFacility or transmission, and every location on a reference site has facilityElement notOnFacility. A reference location on the infrastructure site itself (e.g. outside the fence) is not a reference site; it is a location with facilityElement notOnFacility, grouped with the locations it is compared with in location_groups.
   message: "site_references.csv, row {row}: {referenceSiteID} is an infrastructure site; a reference site is typed by its land cover or management."
   source: reference-site decision 2026-12-14
+  check: rewi-a-reference-site-is-not-infrastructure
   status: active
 
 - id: D36
@@ -389,6 +421,7 @@
   description: Every site with siteType transmission has at least one transmission_lines row and other sites have none; a location_transmission_lines row links a location to a line on the location's own site; locations with facilityElement transmissionStructure or rightOfWay have such a row.
   message: "{file}, row {row}: transmission lines belong to transmission sites, and a location names a line on its own site."
   source: infrastructure decision 2026-12-14
+  check: rewi-transmission-sites-and-their-lines
   status: active
 
 - id: D37
@@ -399,6 +432,7 @@
   description: A turbine's siteID is a windFacility site; a location_turbines row links a location to a turbine on the location's own site; locations with facilityElement turbine have such a row.
   message: "{file}, row {row}: turbines belong to wind-facility sites, and a location names a turbine on its own site."
   source: infrastructure decision 2026-12-14
+  check: rewi-turbines-are-on-wind-sites
   status: active
 
 - id: D38
@@ -409,4 +443,16 @@
   description: location_solar_arrays rows exist only for locations on solarFacility sites with facilityElement pvArray.
   message: "location_solar_arrays.csv, row {row}: location {locationID} is not in a solar array. Remove the row."
   source: infrastructure decision 2026-12-14
+  check: rewi-solar-array-rows-only-inside-arrays
+  status: active
+
+- id: D39
+  title: Curtailment regimes are in order and on wind turbines
+  layer: dataset
+  severity: error
+  applies_to: [curtailment_regimes, turbine_curtailment_regimes, turbines]
+  description: endDate is on or after startDate; every regime is followed by at least one turbine in turbine_curtailment_regimes.
+  message: "{file}, row {row}: a curtailment regime ends before it starts, or no turbine follows it."
+  source: curtailment decision 2026-12-14
+  check: rewi-curtailment-regimes-are-in-order-and-on-wind-turbines
   status: active
