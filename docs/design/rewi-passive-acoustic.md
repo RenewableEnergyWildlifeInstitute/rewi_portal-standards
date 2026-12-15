@@ -44,7 +44,7 @@ does not change the v1 tables.
 | --- | --- |
 | Camtrap DP 1.0.2 | the deployment / media / observation split, `classificationMethod`, `classifiedBy` (audio media allowed; no acoustic-specific fields, see the correction above) |
 | REWI core | `sites`, `site_facilities`, `taxa`, every vocabulary, unit-suffixed names, rules files, Excel workbooks |
-| REWI Observational | the `locations` table and its facility, habitat and group sub-tables; `survey_covariates` |
+| REWI Observational | the `sampling_locations` table and its facility, habitat and group sub-tables; `survey_covariates` |
 | NABat stationary template | detector and microphone placement fields, clutter and water, nightly weather; detector-nights as effort (derived here from deployments) |
 | GUANO, Kaleidoscope `id.csv` / `idsummary.csv`, SonoBat output, BirdNET-Analyzer | the columns an importer reads; classifier name, version and settings |
 | Darwin Core | `verbatimIdentification`, `identificationVerificationStatus` |
@@ -65,8 +65,8 @@ crosswalk ([section 7](#7-crosswalks)), not the storage format.
 
 ```
 sites (core) ─┬─ site_facilities (core)
-              ├─ locations (core) ── location_facilities / location_habitats / location_groups (core)
-              └─ deployments (also FK to locations) ─┬─ recordings ── identifications ── taxa (core)
+              ├─ sampling locations (core) ── sampling_location_facilities / sampling_location_habitats / sampling_location_groups (core)
+              └─ deployments (also FK to sampling locations) ─┬─ recordings ── identifications ── taxa (core)
                                                      ├─ presence ──────────────────────── taxa (core)
                                                      └─ deployment_covariates  (nightly weather etc.)
 classification_runs ── identifications, presence
@@ -77,8 +77,8 @@ classification_runs ── identifications, presence
 | `sites` (core) | yes | facility or reference site |
 | `site_facilities` (core) | no | facility (rule D03, as in REWI Observational) |
 | `taxa` (core) | yes | taxon named in identifications or presence |
-| `locations` (core) | yes | fixed detector station |
-| `location_facilities`, `location_habitats`, `location_groups` (core) | no | as in REWI Observational |
+| `sampling_locations` (core) | yes | fixed detector station |
+| `sampling_location_facilities`, `sampling_location_habitats`, `sampling_location_groups` (core) | no | as in REWI Observational |
 | `deployments` | yes | uninterrupted recording period of one detector at one station; a station has as many as it needs |
 | `deployment_covariates` | no | deployment × night × variable |
 | `recordings` | yes | sound file (or file channel) |
@@ -96,14 +96,14 @@ Names follow REWI conventions: camelCase, unit suffixes with `rewi:unit`,
 vocabularies in `core/vocabularies/`. **New vocabulary** marks a list this
 profile adds; the values shown are a first proposal.
 
-### 4.1 `locations`
+### 4.1 `sampling_locations`
 
 Moved to core with the three sub-tables (decision 9.2): the shared fields
-become core `locations`, and REWI Observational keeps its plot geometry fields in a
-plot-only extension table, `location_dimensions` (settled when building).
-For this profile it is the REWI Observational `locations` table minus the plot geometry fields (`length_m`,
+become core `sampling_locations`, and REWI Observational keeps its plot geometry fields in a
+plot-only extension table, `sampling_location_dimensions` (settled when building).
+For this profile it is the REWI Observational `sampling_locations` table minus the plot geometry fields (`length_m`,
 `width_m`, `radius_m`, `truncationDistance_m`, `shape`, `designArea_m2`):
-`locationID`, `siteID`, `parentLocationID`, `latitude`, `longitude`,
+`samplingLocationID`, `siteID`, `parentSamplingLocationID`, `latitude`, `longitude`,
 `coordinateUncertainty_m`, `facilityElement`, `historicalLandUse`,
 `establishedDate`. The three sub-tables are reused unchanged.
 
@@ -113,7 +113,7 @@ For this profile it is the REWI Observational `locations` table minus the plot g
 | --- | --- | --- |
 | `deploymentID` | string, PK | |
 | `siteID` | string, FK core `sites` | the warehouse joins deployments to sites directly (rule AC03 keeps it equal to the station's site) |
-| `locationID` | string, FK core `locations` | the station; one station has many deployments |
+| `samplingLocationID` | string, FK core `sampling_locations` | the station; one station has many deployments |
 | `deploymentStart` | datetime with offset | first moment the detector was set to record (Camtrap DP) |
 | `deploymentEnd` | datetime with offset | last moment it was recording: retrieval time when it ran to the end, otherwise the last good file or log entry |
 | `deploymentEndReason` | enum, **new vocabulary** `deployment-end-reasons` | `endOfStudy`, `scheduledService` (retrieved for card or battery swap, then redeployed), `relocated`, `batteryFailure`, `cardFull`, `equipmentMalfunction`, `microphoneDamage`, `weatherDamage`, `wildlifeDamage`, `vandalismOrTheft`, `unknown`, `other` |
@@ -357,14 +357,14 @@ portal calls them from its upload page later.
 - Warehouse schema `acoustic`; `acoustic.v_final_identifications` (4.10); an
   effort view `effort.v_acoustic_effort` (detector-nights per deployment, with the
   end reason), so detector effort sits beside camera-trap and plot effort.
-- Taxa and spatial extent from the final identifications and `locations`.
+- Taxa and spatial extent from the final identifications and `sampling_locations`.
 - Pooling follows the tier rule unchanged.
 
 ## 9. Decisions
 
 1. **Taxon scope (decided 2026-12-14):** anything identified by sound: bats,
    birds, frogs and toads, invertebrates.
-2. **Shared location tables (decided 2026-12-14):** move `locations` (common
+2. **Shared sampling location tables (decided 2026-12-14):** move `sampling_locations` (common
    fields) and the three sub-tables into core (a core minor version).
 3. **Required identifications (decided 2026-12-14):** `noID` rows are required,
    `noise` rows optional.
@@ -378,7 +378,7 @@ portal calls them from its upload page later.
 
 ## 10. Build order once decided
 
-1. Core changes: unit suffixes; new vocabularies; shared location tables (if 9.2).
+1. Core changes: unit suffixes; new vocabularies; shared sampling location tables (if 9.2).
 2. Table schemas, manifest, rules file, profile; `build_all.py`.
 3. Examples: one valid bat package from a Kaleidoscope run with a manual review
    pass and a deployment ended by a malfunction, one valid BirdNET package, and invalid packages each failing one rule.

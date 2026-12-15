@@ -1,6 +1,0 @@
-locationID,siteID,parentLocationID,latitude,longitude,coordinateUncertainty_m,facilityElement,historicalLandUse,establishedDate
-LOC-S1,SITE-HS,,35.0021,-115.0040,5,pvArray,pasture,2023-02-15
-LOC-S2,SITE-HS,,35.0030,-115.0060,5,notOnFacility,pasture,2023-02-15
-LOC-W1,SITE-HW,,35.0216,-115.0207,5,turbine,pasture,2023-02-15
-LOC-T1,SITE-T,,35.0402,-115.0502,5,rightOfWay,pasture,2023-02-15
-LOC-R1,SITE-R,,35.0601,-115.0702,5,notOnFacility,pasture,2023-02-15

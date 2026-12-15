@@ -654,13 +654,15 @@ def check_rules():
                     continue
                 if rule['layer'] not in RULE_LAYERS:
                     fail('{}: layer {!r}'.format(where, rule['layer']))
-                if not set(str(rule['severity']).split(' / ')) <= RULE_SEVERITIES:
+                if rule['severity'] not in RULE_SEVERITIES:
                     fail('{}: severity {!r}'.format(where, rule['severity']))
                 if rule['status'] not in RULE_STATUSES:
                     fail('{}: status {!r}'.format(where, rule['status']))
                 for target in rule['applies_to']:
                     if target != '*' and target not in own and target not in PACKAGE_TARGETS:
                         fail('{}: applies_to {!r} is no resource of {}'.format(where, target, comp.id))
+                if 'explanation' in rule and not isinstance(rule['explanation'], str):
+                    fail('{}: explanation must be text'.format(where))
                 name = rule.get('check')
                 if rule['status'] == 'active' and not name:
                     fail('{}: an active rule needs a check name ("check:")'.format(where))

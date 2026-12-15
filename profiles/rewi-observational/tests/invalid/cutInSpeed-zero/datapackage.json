@@ -125,39 +125,39 @@
       "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/taxa-table-schema.json"
     },
     {
-      "name": "locations",
-      "path": "locations.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/locations-table-schema.json"
+      "name": "sampling_locations",
+      "path": "sampling_locations.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_locations-table-schema.json"
     },
     {
-      "name": "location_dimensions",
-      "path": "location_dimensions.csv",
-      "schema": "https://standards.rewi.org/profiles/rewi-observational/1.0.0/table-schemas/location_dimensions-table-schema.json"
+      "name": "sampling_location_dimensions",
+      "path": "sampling_location_dimensions.csv",
+      "schema": "https://standards.rewi.org/profiles/rewi-observational/1.0.0/table-schemas/sampling_location_dimensions-table-schema.json"
     },
     {
-      "name": "location_groups",
-      "path": "location_groups.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/location_groups-table-schema.json"
+      "name": "sampling_location_groups",
+      "path": "sampling_location_groups.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_location_groups-table-schema.json"
     },
     {
-      "name": "location_facilities",
-      "path": "location_facilities.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/location_facilities-table-schema.json"
+      "name": "sampling_location_facilities",
+      "path": "sampling_location_facilities.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_location_facilities-table-schema.json"
     },
     {
-      "name": "location_solar_arrays",
-      "path": "location_solar_arrays.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/location_solar_arrays-table-schema.json"
+      "name": "sampling_location_solar_arrays",
+      "path": "sampling_location_solar_arrays.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_location_solar_arrays-table-schema.json"
     },
     {
-      "name": "location_turbines",
-      "path": "location_turbines.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/location_turbines-table-schema.json"
+      "name": "sampling_location_turbines",
+      "path": "sampling_location_turbines.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_location_turbines-table-schema.json"
     },
     {
-      "name": "location_transmission_lines",
-      "path": "location_transmission_lines.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/location_transmission_lines-table-schema.json"
+      "name": "sampling_location_powerlines",
+      "path": "sampling_location_powerlines.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_location_powerlines-table-schema.json"
     },
     {
       "name": "surveys",

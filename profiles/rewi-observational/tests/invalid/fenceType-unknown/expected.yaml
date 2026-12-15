@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "sampling_location_facilities"
+field: "fenceType"
+note: "enum"

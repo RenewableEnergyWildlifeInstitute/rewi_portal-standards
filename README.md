@@ -7,7 +7,7 @@ depend on any portal; a portal uses them by copying files from a pinned commit (
 
 | Component | Version | What it covers |
 | --- | --- | --- |
-| REWI core (`core/`) | 1.0.0 (unreleased) | Package metadata every REWI package carries (including `protocol`); tables shared by profiles: sites with their infrastructure (solar and wind facilities, transmission lines, turbines) and reference sites, `taxa`, `locations` and the location tables; every vocabulary |
+| REWI core (`core/`) | 1.0.0 (unreleased) | Package metadata every REWI package carries (including `protocol`); tables shared by profiles: sites with their infrastructure (solar and wind facilities, transmission lines, turbines) and reference sites, `taxa`, `sampling_locations` and the sampling location tables; every vocabulary |
 | REWI Observational (`profiles/rewi-observational/`) | 1.0.0 (unreleased) | Field observation surveys at established plots, transects and points, at solar, wind and transmission sites and their reference sites: plot dimensions, surveys, observations, opportunistic sightings |
 | REWI Passive Acoustic (`profiles/rewi-passive-acoustic/`) | 1.0.0 (unreleased) | Autonomous acoustic detectors at fixed stations: deployments, recordings, classification runs, identifications, nightly presence |
 
@@ -48,7 +48,7 @@ python scripts/build_all.py          # rebuild generated files after editing sou
 python scripts/xlsx_to_package.py my-data.xlsx my-package/ --descriptor my-datapackage.json
 ```
 
-The scripts find their files from their own location, so they run from any directory.
+The scripts find their files from their own sampling location, so they run from any directory.
 `check.py` never uses the network.
 
 ## Using a profile

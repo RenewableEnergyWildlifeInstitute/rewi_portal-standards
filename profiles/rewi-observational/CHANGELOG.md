@@ -80,3 +80,8 @@
   R04 is split into R04 (future dates, error) and R17 (before 1980, warning), and D30 into
   D30 (errors) and D40 (warning). D06 is retitled "Location dimensions fit the area type".
   New invalid test `cutInSpeed-zero`.
+- Uses the renamed sampling location tables and fields (see core). Workbook: example values
+  are quoted; each column note names its vocabulary; columns with a defined vocabulary
+  have italic headers (legend and an explanation on the Start sheet); help text cites no
+  rule IDs; the Rules sheet shows each rule's plain-language explanation.
+- New invalid test `fenceType-unknown`.

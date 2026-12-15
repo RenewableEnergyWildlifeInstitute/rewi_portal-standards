@@ -1,5 +1,5 @@
 error: "unique-error"
 resource: "surveys"
-field: "locationID"
+field: "samplingLocationID"
 note: "uniqueKeys"
 rule: "D02"

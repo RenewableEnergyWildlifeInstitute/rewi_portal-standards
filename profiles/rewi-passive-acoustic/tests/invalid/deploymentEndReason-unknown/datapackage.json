@@ -111,9 +111,9 @@
       "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/taxa-table-schema.json"
     },
     {
-      "name": "locations",
-      "path": "locations.csv",
-      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/locations-table-schema.json"
+      "name": "sampling_locations",
+      "path": "sampling_locations.csv",
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/sampling_locations-table-schema.json"
     },
     {
       "name": "deployments",

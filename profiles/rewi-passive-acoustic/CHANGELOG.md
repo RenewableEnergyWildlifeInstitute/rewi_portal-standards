@@ -16,3 +16,7 @@
   optional), so detectors at wind turbines, on transmission structures and at reference
   sites are described the same way as in REWI Observational.
 - Lists the curtailment tables, so acoustic data at wind turbines can record curtailment.
+- Uses the renamed sampling location tables and fields (see core). Workbook: example values
+  are quoted; each column note names its vocabulary; columns with a defined vocabulary
+  have italic headers (legend and an explanation on the Start sheet); help text cites no
+  rule IDs; the Rules sheet shows each rule's plain-language explanation.

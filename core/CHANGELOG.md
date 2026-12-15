@@ -93,3 +93,18 @@
 - **Rules:** every active rule names its check (`check:`, unique). R04 and D30 are split
   so that each rule has one severity: R17 (dates before 1980) and D40 (shape far from
   its location) are the warnings.
+- **"Location" is now "sampling location"** everywhere, to match the language of field
+  crews: table `locations` → `sampling_locations`; `location_*` tables →
+  `sampling_location_*`, with `location_transmission_lines` → `sampling_location_powerlines`
+  (Excel's 31-character sheet-name limit); fields `locationID` → `samplingLocationID` and
+  `parentLocationID` → `parentSamplingLocationID`. Breaking for the portal's warehouse
+  mapping and vendored files.
+- **Fencing:** `sampling_location_facilities` gains `fenceType` (vocabulary `fence-types`),
+  `fenceHeight_m`, `fenceGaps` (vocabulary `fence-gap-types`: none, intentional,
+  unintentional, both), `fenceGapWidth_m` and `fenceGapHeight_m` (size of the largest gap)
+  and `fenceGapComments`; rule D41.
+- **Help text:** example values in field descriptions are in double quotes.
+  `sampling_location_groups` describes clusters of spatially dependent sampling locations,
+  with an example.
+- **Rules:** an optional `explanation:` gives a rule in plain language for data-entry teams
+  (shown on the workbook's Rules sheet); a rule has exactly one severity.

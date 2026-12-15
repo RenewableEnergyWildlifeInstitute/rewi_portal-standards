@@ -198,7 +198,7 @@ row:
 ## 4. What the importer must be told
 
 BirdNET output knows files and seconds, nothing about where, when or why. The importer
-needs, per package: sites, locations, deployments; which audio file belongs to which
+needs, per package: sites, sampling locations, deployments; which audio file belongs to which
 deployment; each file's start time with offset; the target group; run metadata missing
 from the params file. Proposal: a **sidecar YAML** (repeatable, checked into a project),
 with CLI flags only for paths.
@@ -211,7 +211,7 @@ python scripts/importers/birdnet.py RESULTS_DIR OUTPUT_DIR \
 
 ```yaml
 core:                       # core tables, from a filled workbook or CSVs
-  workbook: site-and-deployments.xlsx       # sites, locations, deployments (xlsx_to_package)
+  workbook: site-and-deployments.xlsx       # sites, sampling locations, deployments (xlsx_to_package)
 deployments:                # which files belong to which deployment
   - deploymentID: DEP-01
     audio: "S01/**/*.wav"                   # glob relative to --audio-root

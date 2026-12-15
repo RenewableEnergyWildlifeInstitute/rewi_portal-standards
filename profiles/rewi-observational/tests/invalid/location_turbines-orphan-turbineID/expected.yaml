@@ -1,3 +1,0 @@
-error: "foreign-key"
-resource: "location_turbines"
-field: "turbineID"

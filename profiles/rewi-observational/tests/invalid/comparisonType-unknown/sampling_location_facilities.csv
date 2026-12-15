@@ -1,0 +1,3 @@
+samplingLocationID,plantingContext,graded,fenceType,fenceHeight_m,fenceGaps,fenceGapWidth_m,fenceGapHeight_m,fenceGapComments
+LOC-S1,lowGrowingGrassOperations,true,chainLink,2.4,unintentional,1.0,0.5,washout about 1 m wide under the east fence
+LOC-T1,,false,noFence,,,,,

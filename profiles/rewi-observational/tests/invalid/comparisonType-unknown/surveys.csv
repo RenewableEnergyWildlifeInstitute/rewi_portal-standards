@@ -1,4 +1,4 @@
-surveyID,locationID,eventStart,eventEnd,searchDuration_min,observerCount,surveyStatus,detectionsRecorded,primaryObserverID,secondaryObserverIDs,proportionSearched,searchedArea_m2,areaReductionReason,surveyComments
+surveyID,samplingLocationID,eventStart,eventEnd,searchDuration_min,observerCount,surveyStatus,detectionsRecorded,primaryObserverID,secondaryObserverIDs,proportionSearched,searchedArea_m2,areaReductionReason,surveyComments
 SURV-001,LOC-S1,2023-03-01T07:30:00-08:00,2023-03-01T07:45:00-08:00,14,2,completed,true,TECH-01,TECH-02,1,,,
 SURV-002,LOC-S2,2023-03-02T07:30:00-08:00,2023-03-02T07:45:00-08:00,14,2,completed,false,TECH-01,TECH-02,1,,,
 SURV-003,LOC-W1,2023-03-03T07:30:00-08:00,2023-03-03T07:45:00-08:00,14,2,completed,false,TECH-01,TECH-02,1,,,

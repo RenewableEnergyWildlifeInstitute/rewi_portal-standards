@@ -15,17 +15,17 @@ adding a profile means adding a directory; no script names a profile.
       `transmission_lines`, `turbines`, and `site_references` (which infrastructure site a
       reference site is compared with);
     - `taxa`;
-    - locations: `locations`, `location_groups`, `location_habitats`,
-      `location_facilities`, `location_solar_arrays`, `location_turbines`,
-      `location_transmission_lines`, `location_management`.
+    - sampling locations: `sampling_locations`, `sampling_location_groups`, `sampling_location_habitats`,
+      `sampling_location_facilities`, `sampling_location_solar_arrays`, `sampling_location_turbines`,
+      `sampling_location_powerlines`, `sampling_location_management`.
   - Every vocabulary, `unit-suffixes.csv`, and the rules for those tables and for the
     package.
 - **REWI Observational** (`profiles/rewi-observational/`): field observation surveys at
   established plots, transects and points, at solar, wind and transmission sites and
   their reference sites.
-  - A protocol definition and the profile's own tables: `location_dimensions`, `surveys`,
+  - A protocol definition and the profile's own tables: `sampling_location_dimensions`, `surveys`,
     `survey_covariates`, `observations`, `opportunistic_observations`.
-  - The `location_geometries` GeoJSON resource and its rules.
+  - The `sampling_location_geometries` GeoJSON resource and its rules.
 - **REWI Passive Acoustic** (`profiles/rewi-passive-acoustic/`): autonomous acoustic
   detectors at fixed stations.
   - A protocol definition and the profile's own tables: `deployments`,
@@ -50,7 +50,7 @@ package:                            # JSON Schema fragment for datapackage.json
     protocol: protocol              #   a string = $ref to that definition here
     contributors: {type: array, items: {$ref: 'core:contributor'}}
 resources:                          # profiles only
-  - {name: locations, path: locations.csv, schema_from: core, required: true}
+  - {name: sampling_locations, path: sampling_locations.csv, schema_from: core, required: true}
   - {name: surveys,   path: surveys.csv,   schema_from: profile, required: true}
 ```
 
@@ -73,19 +73,19 @@ A table that more than one profile needs lives in `core/table-schemas/`, with on
 and one URL, so the same table pools across profiles in a warehouse. A profile that needs
 more columns on a shared table does not change the shared schema. It adds a table of its
 own that links one-to-one to the shared table. For example, REWI Observational's plot
-dimensions are in `location_dimensions`, which links to core `locations`. Rules for a
+dimensions are in `sampling_location_dimensions`, which links to core `sampling_locations`. Rules for a
 shared table go in the core rules.
 
 **Profiles split by method, not by the kind of site.** REWI Observational and REWI
 Passive Acoustic each serve solar, wind and transmission sites and reference sites. What
 differs between kinds of site is described by core tables (`site_facilities`,
-`transmission_lines`, `turbines`, `location_solar_arrays`, …) and by rules keyed on
+`transmission_lines`, `turbines`, `sampling_location_solar_arrays`, …) and by rules keyed on
 `siteType`, not by separate profiles.
 
 **A required table never has a foreign key to an optional one.** frictionless rejects a
 foreign key to a resource that the package does not contain, even when every cell is
-blank. So a link to an optional table, such as a location to its turbine, goes in an
-optional link table (`location_turbines`), not in the required table. `check.py` enforces
+blank. So a link to an optional table, such as a sampling location to its turbine, goes in an
+optional link table (`sampling_location_turbines`), not in the required table. `check.py` enforces
 this. Moving a table into core changes its URL, so it is a
 major change for a released profile (see [versioning](versioning.md)).
 
@@ -210,7 +210,7 @@ ckanext-validation fork it uses), so this repository pins the same version.
 - **The checks** live in `scripts/checks.py`, which imports only frictionless and attrs, so
   a portal vendors it verbatim. frictionless 5.18 `Package.validate()` ignores its
   `checklist` argument, so apply the checks resource by resource, as `check.py` does.
-- **Self-referencing foreign keys** say `"resource": ""` (`locations.parentLocationID`):
+- **Self-referencing foreign keys** say `"resource": ""` (`sampling_locations.parentSamplingLocationID`):
   the older tableschema library that ckanext-validation uses rejects a reference with no
   `resource` key.
 - **Bundled profile.** Each profile's `<id>-profile.bundled.json` is its canonical profile
@@ -223,7 +223,7 @@ ckanext-validation fork it uses), so this repository pins the same version.
 - **Resources in the profile** are fixed by `name`, `path` and `schema` (the table schema
   URL). A portal that assembles `datapackage.json` from uploaded files writes those
   canonical values, not its storage paths.
-- **`location_geometries`** is part of the standard, but only its shape is checked here
+- **`sampling_location_geometries`** is part of the standard, but only its shape is checked here
   (rule D30 is deferred); a portal may store it as a supplementary file until then.
 
 ## Rules and the rules engine
@@ -239,6 +239,9 @@ The rules files are the input of the rules engine, which will live in ckanext-va
   for example `rewi-deployment-times-are-in-order`. The engine implements each check
   under that name; `scripts/checks.py` already implements two of them,
   `rewi-unique-keys` (D02) and `rewi-exclusive-minimum` (R14).
+- An optional `explanation:` says what the rule means for the person entering data, in
+  plain language with no rule IDs; the workbook's Rules sheet shows it instead of the
+  description.
 - A rule has one severity. A condition that is partly an error and partly a warning is
   two rules (R04 and R17, D30 and D40).
 - Message placeholders: `{file}`, `{row}`, `{column}`, `{value}` and any column name are

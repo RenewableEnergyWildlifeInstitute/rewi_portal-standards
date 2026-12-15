@@ -1,7 +1,7 @@
 # Crosswalk: REWI and Camtrap DP
 
 How REWI packages map to [Camtrap DP](https://camtrap-dp.tdwg.org/) and where the two
-differ. This covers locations, deployments and package metadata; observations come later.
+differ. This covers sampling locations (Camtrap DP: locations), deployments and package metadata; observations come later.
 Checked on 2026-12-14 against Camtrap DP **1.0.2** (2025-06-10). Its data terms are the
 same as 1.0.1. Sources: the
 [data](https://camtrap-dp.tdwg.org/data/), [metadata](https://camtrap-dp.tdwg.org/metadata/)
@@ -15,15 +15,15 @@ so that they pool across profiles, and an exporter writes Camtrap DP from them.
 
 | Topic | REWI | Camtrap DP 1.0.2 | Export consequence |
 | --- | --- | --- | --- |
-| Where locations live | `locations` table, one row per location (core) | No locations table: `locationID` (optional), `locationName`, `latitude`, `longitude` and `coordinateUncertainty` sit on every deployment row | Copy the location onto each deployment. Repeated copies of one location can disagree in Camtrap DP; in REWI they cannot |
-| Site | `sites` table; `locations.siteID` required | None | `deploymentGroups` `site:<siteID>` |
-| Nesting | `locations.parentLocationID` | None | `deploymentGroups` `parent:<id>`, or drop |
+| Where sampling locations live | `sampling_locations` table, one row per sampling location (core) | No locations table: `locationID` (optional), `locationName`, `latitude`, `longitude` and `coordinateUncertainty` sit on every deployment row | Copy the sampling location onto each deployment (`samplingLocationID` → `locationID`). Repeated copies of one location can disagree in Camtrap DP; in REWI they cannot |
+| Site | `sites` table; `sampling_locations.siteID` required | None | `deploymentGroups` `site:<siteID>` |
+| Nesting | `sampling_locations.parentSamplingLocationID` | None | `deploymentGroups` `parent:<id>`, or drop |
 | Coordinate uncertainty | `coordinateUncertainty_m`, number, ≥ 0, the accuracy of the point | `coordinateUncertainty`, **integer ≥ 1**, metres, "the smallest circle containing the location" | Round up to a whole metre, at least 1 |
-| Habitat | `location_habitats`: up to three ranked `habitat-classes` with `percentCover` | `habitat`: one free-text string | Write the labels, e.g. `desert (70%); shrubland (30%)` |
-| Groups | `location_groups`: rows of `groupType` + `groupID` | `deploymentGroups`: `\|`-separated, preferably `key:value` | `block:B1 \| pair:P3`; one value per group type |
+| Habitat | `sampling_location_habitats`: up to three ranked `habitat-classes` with `percentCover` | `habitat`: one free-text string | Write the labels, e.g. `desert (70%); shrubland (30%)` |
+| Groups | `sampling_location_groups`: rows of `groupType` + `groupID` | `deploymentGroups`: `\|`-separated, preferably `key:value` | `block:B1 \| pair:P3`; one value per group type |
 | Feature | `facilityElement` (parts of an energy facility: `pvArray`, `fence`, `road`…) | `featureType` enum: `roadPaved`, `roadDirt`, `trailHiking`, `trailGame`, `roadUnderpass`, `roadOverpass`, `roadBridge`, `culvert`, `burrow`, `nestSite`, `carcass`, `waterSource`, `fruitingTree` | Mostly no match. `road` → `roadDirt` or `roadPaved` only if the surface is known. Otherwise leave `featureType` blank and add `facilityElement:<value>` to `deploymentTags` |
-| Facility, management, land use | `location_facilities`, `location_management`, `historicalLandUse` | None | `deploymentTags` (`tracking:singleAxis`, `management:mown`…) or drop. These are REWI's reason to exist, so the REWI package stays the source of record |
-| Plot dimensions | `location_dimensions` (REWI Observational) | None | Not applicable: Camtrap DP has no plots |
+| Facility, management, land use | `sampling_location_facilities`, `sampling_location_management`, `historicalLandUse` | None | `deploymentTags` (`tracking:singleAxis`, `management:mown`…) or drop. These are REWI's reason to exist, so the REWI package stays the source of record |
+| Plot dimensions | `sampling_location_dimensions` (REWI Observational) | None | Not applicable: Camtrap DP has no plots |
 | Bait | `protocol.baitType` (REWI Observational, a vocabulary, per package) | `baitUse` boolean, per deployment | `baitUse = baitType != none` on every deployment; `bait:<type>` in `deploymentTags` |
 | Device placement | On deployments (Passive Acoustic: `microphoneHeight_m`, `microphoneOrientation`…) | `cameraHeight`, `cameraDepth`, `cameraTilt` (integer −90..90), `cameraHeading` (integer 0..360), `detectionDistance` | `microphoneHeight_m` → `cameraHeight`. A compass orientation maps to `cameraHeading` (N 0, NE 45…); `up` maps to `cameraTilt` 90; `omnidirectional` maps to blank |
 | Device | `detectorMake`, `detectorModel`, `detectorSerial` | `cameraModel` as `manufacturer-model`, `cameraID` | `cameraModel = make-model`; `cameraID = detectorSerial` |
@@ -67,5 +67,5 @@ with no Camtrap DP target. For Passive Acoustic export:
 ## Not yet covered
 
 `media` and `observations` mapping in full; a Camtrap DP **import** into REWI (a
-deployment-only location becomes a REWI `locations` row, with a station de-duplicated by
-`locationID`); camera-trap data as its own REWI profile.
+deployment-only location becomes a REWI `sampling_locations` row, with a station de-duplicated by
+Camtrap `locationID`); camera-trap data as its own REWI profile.

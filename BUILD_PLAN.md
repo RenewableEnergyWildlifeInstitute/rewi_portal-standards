@@ -177,8 +177,8 @@ Everything marked generated is committed, except `build/`.
    - `contributors` items: contributor plus required `roles` (the v2 spelling).
    - `taxonomic` and `targetTaxonomic` items: taxon plus required `taxonRank`.
    - `project`: project plus required `individualAnimals`.
-   - `resources` items: `oneOf` with one entry per manifest resource, fixing `name`, `path` and `schema` (the table schema URL; for `location_geometries`, `format` is `geojson` instead).
-   - Required resources via `contains`: `sites`, `taxa`, `locations`, `surveys`, `observations`.
+   - `resources` items: `oneOf` with one entry per manifest resource, fixing `name`, `path` and `schema` (the table schema URL; for `sampling_location_geometries`, `format` is `geojson` instead).
+   - Required resources via `contains`: `sites`, `taxa`, `sampling_locations`, `surveys`, `observations`.
 
 ### 6.3 Resources: `manifest.yaml`
 
@@ -187,28 +187,28 @@ Everything marked generated is committed, except `build/`.
 | sites | sites.csv | core | yes |
 | site\_facilities | site\_facilities.csv | core | no; rule D03 |
 | taxa | taxa.csv | core | yes |
-| locations | locations.csv | plot | yes |
-| location\_groups | location\_groups.csv | plot | no |
-| location\_habitats | location\_habitats.csv | plot | no |
-| location\_facilities | location\_facilities.csv | plot | no |
-| location\_management | location\_management.csv | plot | no |
+| sampling locations | sampling_locations.csv | plot | yes |
+| sampling location\_groups | sampling location\_groups.csv | plot | no |
+| sampling location\_habitats | sampling location\_habitats.csv | plot | no |
+| sampling location\_facilities | sampling location\_facilities.csv | plot | no |
+| sampling location\_management | sampling location\_management.csv | plot | no |
 | surveys | surveys.csv | plot | yes |
 | survey\_covariates | survey\_covariates.csv | plot | no |
 | observations | observations.csv | plot | yes; header only when nothing was detected |
 | opportunistic\_observations | opportunistic\_observations.csv | plot | no |
-| location\_geometries | location\_geometries.geojson | none (section 6.6) | no |
+| sampling location\_geometries | sampling location\_geometries.geojson | none (section 6.6) | no |
 
-### 6.4 Location tables
+### 6.4 Sampling location tables
 
-Foreign keys name resources, so `locations.siteID` → `sites` works although `sites` is a core schema.
+Foreign keys name resources, so `sampling_locations.siteID` → `sites` works although `sites` is a core schema.
 
-**`locations`**: primary key `locationID`; foreign keys `siteID` → `sites`; `parentLocationID` → `locationID` (self-reference, no `resource` key).
+**`sampling_locations`**: primary key `samplingLocationID`; foreign keys `siteID` → `sites`; `parentSamplingLocationID` → `samplingLocationID` (self-reference, no `resource` key).
 
 | Field | Type | Required | Constraints and notes |
 | --- | --- | --- | --- |
-| locationID | string | yes, unique | ID pattern |
+| samplingLocationID | string | yes, unique | ID pattern |
 | siteID | string | yes |  |
-| parentLocationID | string | no | nested plots; same site (rule D07) |
+| parentSamplingLocationID | string | no | nested plots; same site (rule D07) |
 | latitude | number | yes | −90 to 90; `rewi:generalize` |
 | longitude | number | yes | −180 to 180; `rewi:generalize` |
 | coordinateUncertainty\_m | number | no | minimum 0 |
@@ -220,22 +220,22 @@ Foreign keys name resources, so `locations.siteID` → `sites` works although `s
 | shape | string | no | shapes |
 | designArea\_m2 | number | no | exclusiveMinimum 0; nominal area of the design; blank for distance-based units |
 
-**`location_groups`**: primary key (`locationID`, `groupType`); foreign key `locationID` → `locations`. Fields: `locationID` (string, required), `groupType` (required; group-types), `groupID` (required; ID pattern).
+**`sampling_location_groups`**: primary key (`samplingLocationID`, `groupType`); foreign key `samplingLocationID` → `sampling_locations`. Fields: `samplingLocationID` (string, required), `groupType` (required; group-types), `groupID` (required; ID pattern).
 
-**`location_habitats`**: primary key (`locationID`, `habitatClass`); unique key (`locationID`, `rank`); foreign key `locationID` → `locations`. Fields: `locationID` (required), `habitatClass` (required; habitat-classes), `rank` (integer, required, 1 to 3), `percentCover` (number, 0 to 100).
+**`sampling_location_habitats`**: primary key (`samplingLocationID`, `habitatClass`); unique key (`samplingLocationID`, `rank`); foreign key `samplingLocationID` → `sampling_locations`. Fields: `samplingLocationID` (required), `habitatClass` (required; habitat-classes), `rank` (integer, required, 1 to 3), `percentCover` (number, 0 to 100).
 
-**`location_facilities`**: primary key `locationID`; foreign key `locationID` → `locations`. Fields: `locationID` (required, unique), `trackingType` (tracking-types), `panelDensity` (number, 0 to 1), `plantingContext` (planting-contexts), `graded` (boolean).
+**`sampling_location_facilities`**: primary key `samplingLocationID`; foreign key `samplingLocationID` → `sampling_locations`. Fields: `samplingLocationID` (required, unique), `trackingType` (tracking-types), `panelDensity` (number, 0 to 1), `plantingContext` (planting-contexts), `graded` (boolean).
 
-**`location_management`**: primary key (`locationID`, `validFrom`); foreign key `locationID` → `locations`. Fields: `locationID` (required), `validFrom` (date, required), `validTo` (date; blank means still in effect), `managementRegime` (required; management-regimes), `seedMixType` (required; seed-mix-types).
+**`sampling_location_management`**: primary key (`samplingLocationID`, `validFrom`); foreign key `samplingLocationID` → `sampling_locations`. Fields: `samplingLocationID` (required), `validFrom` (date, required), `validTo` (date; blank means still in effect), `managementRegime` (required; management-regimes), `seedMixType` (required; seed-mix-types).
 
 ### 6.5 Survey and observation tables
 
-**`surveys`**: primary key `surveyID`; unique key (`locationID`, `eventStart`); foreign key `locationID` → `locations`.
+**`surveys`**: primary key `surveyID`; unique key (`samplingLocationID`, `eventStart`); foreign key `samplingLocationID` → `sampling_locations`.
 
 | Field | Type | Required | Constraints and notes |
 | --- | --- | --- | --- |
 | surveyID | string | yes, unique | ID pattern |
-| locationID | string | yes |  |
+| samplingLocationID | string | yes |  |
 | eventStart | datetime | yes | local time with offset |
 | eventEnd | datetime | yes | local time with offset |
 | surveyStatus | string | yes | survey-statuses |
@@ -274,13 +274,13 @@ If the user keeps the earlier searched-area design instead: replace `proportionS
 | detectedBySecondary | boolean | no | double-observer packages only |
 | observationComments | string | no | free text |
 
-**`opportunistic_observations`**: sightings made when no survey was being carried out. Primary key `opportunisticID`; foreign keys `siteID` → `sites`, `locationID` → `locations`, `scientificName` → `taxa`.
+**`opportunistic_observations`**: sightings made when no survey was being carried out. Primary key `opportunisticID`; foreign keys `siteID` → `sites`, `samplingLocationID` → `sampling_locations`, `scientificName` → `taxa`.
 
 | Field | Type | Required | Constraints and notes |
 | --- | --- | --- | --- |
 | opportunisticID | string | yes, unique | ID pattern |
 | siteID | string | yes |  |
-| locationID | string | no | when the sighting was at an established location |
+| samplingLocationID | string | no | when the sighting was at an established sampling location |
 | eventDate | datetime | yes | local time with offset |
 | latitude, longitude | number | no | ranges as in `sites`; `rewi:generalize` |
 | coordinateUncertainty\_m | number | no | minimum 0 |
@@ -293,10 +293,10 @@ If the user keeps the earlier searched-area design instead: replace `proportionS
 | observerID | string | no | ID pattern |
 | opportunisticComments | string | no | free text |
 
-### 6.6 `location_geometries`
+### 6.6 `sampling_location_geometries`
 
-- One GeoJSON FeatureCollection following RFC 7946 (WGS84, longitude first) in `location_geometries.geojson`. The resource entry has `format: geojson`, `mediatype: application/geo+json` and no table schema.
-- Each feature has `properties.locationID` and a geometry valid against the shared `geometry` definition.
+- One GeoJSON FeatureCollection following RFC 7946 (WGS84, longitude first) in `sampling_location_geometries.geojson`. The resource entry has `format: geojson`, `mediatype: application/geo+json` and no table schema.
+- Each feature has `properties.samplingLocationID` and a geometry valid against the shared `geometry` definition.
 - Uploads are GeoJSON only; every other check is rule D30.
 - TODO(frictionless): confirm that frictionless-py validates a package containing this non-tabular resource without error.
 
@@ -383,7 +383,7 @@ Each entry has `id`, `title`, `layer` (row, dataset, package or portal), `severi
 | D22a | dataset | error | Site coordinates fall inside the state's bounding box |
 | D24 | dataset | warning | Each `taxa` name is found in the pinned taxonomic backbone at its stated rank |
 | P01 | portal | behavior | Derive `temporal`, `spatial` (after P02), `taxonomic`, `targetTaxonomic` (taxa with incidental = false), `individualAnimals`, `keywords` (derived terms plus theme labels), `name` (`{project.id}-{protocol.id}`) and `bibliographicCitation` (from familyName and givenName); self-test each against the files |
-| P02 | portal | error | Round `rewi:generalize` fields and `location_geometries` to `coordinatePrecision` before publishing or deriving `spatial`; coarser for listed species |
+| P02 | portal | error | Round `rewi:generalize` fields and `sampling_location_geometries` to `coordinatePrecision` before publishing or deriving `spatial`; coarser for listed species |
 | P03 | portal | error | Withhold `rewi:sensitive` fields from public outputs |
 | P04 | portal | behavior | Pin every reference list and record its version for each upload |
 | P05 | portal | behavior | Errors block publication; warnings publish with a visible flag |
@@ -407,11 +407,11 @@ Each entry has `id`, `title`, `layer` (row, dataset, package or portal), `severi
 | R12 | row | error | `areaReductionReason` filled in when `proportionSearched` < 1 |
 | R13 | row | error | `primaryObserverID` does not also appear in `secondaryObserverIDs` |
 | D04 | dataset | warning | `eiaStatus` = notYetAssigned while `commercialOperationDate` is before the first survey |
-| D06 | dataset | error | Location geometry fields are filled or blank as the area type requires (table 8.3) |
-| D07 | dataset | error | A parent location is on the same site; parent links form no cycle |
-| D08 | dataset | error | `location_facilities` rows only for locations on energy-facility sites with `facilityElement` ≠ notOnFacility |
-| D09 | dataset | error | Management periods for one location do not overlap; `validFrom` ≤ `validTo` |
-| D10 | dataset | error | Habitat `percentCover` for one location sums to 100 or less |
+| D06 | dataset | error | Sampling location geometry fields are filled or blank as the area type requires (table 8.3) |
+| D07 | dataset | error | A parent sampling location is on the same site; parent links form no cycle |
+| D08 | dataset | error | `sampling_location_facilities` rows only for sampling locations on energy-facility sites with `facilityElement` ≠ notOnFacility |
+| D09 | dataset | error | Management periods for one sampling location do not overlap; `validFrom` ≤ `validTo` |
+| D10 | dataset | error | Habitat `percentCover` for one sampling location sums to 100 or less |
 | D11 | dataset | warning | The UTC offset is one the site's state uses on that date |
 | D13 | dataset | error | `detectionsRecorded` = true if and only if the survey has at least one observation |
 | D14 | dataset | error | `proportionSearched` required unless the area type is variableAreaPlot; `searchedArea_m2` required for variableAreaPlot and blank otherwise |
@@ -419,9 +419,9 @@ Each entry has `id`, `title`, `layer` (row, dataset, package or portal), `severi
 | D17 | dataset | error | `detectionFilter` = detectionNondetection means every observation is presence |
 | D18 | dataset | error | `detectionFilter` = firstDetectionOnly means an `individualID` appears at most once per survey |
 | D19 | dataset | error | `distance_m` required for distance-based area types; optional for fixedWidthTransect and fixedRadiusPoint; blank for plots and meandering transects |
-| D20 | dataset | warning | `distance_m` − `distanceUncertainty_m` ≤ the location's `truncationDistance_m` |
+| D20 | dataset | warning | `distance_m` − `distanceUncertainty_m` ≤ the sampling location's `truncationDistance_m` |
 | D21 | dataset | error | Detection interval fields both filled or both blank; start < end; end ≤ survey length in seconds; required for timedRemovalSurvey |
-| D22b | dataset | warning | A location more than 5 km from its site centroid |
+| D22b | dataset | warning | A sampling location more than 5 km from its site centroid |
 | D23 | dataset | warning | Survey length within a configurable range per `observationSource` |
 | D25 | dataset | warning | One `individualID` keeps one `scientificName` and one `sex` across the package |
 | D26 | dataset | warning | Observation rows identical except for `observationID` |
@@ -429,7 +429,7 @@ Each entry has `id`, `title`, `layer` (row, dataset, package or portal), `severi
 | D28a | dataset | warning | Every taxon with incidental = true appears in `observations` or `opportunistic_observations` |
 | D28b | dataset | warning | When a non-incidental taxon above species rank exists, each observed non-incidental species falls under one of them by classification |
 | D29 | dataset | error | In doubleObserverSurvey packages, every observation has `detectedByPrimary` or `detectedBySecondary` true; other packages leave both blank |
-| D30 | dataset | error / warning | `location_geometries`: valid RFC 7946; no `crs` member other than WGS84; every `locationID` exists; geometry type fits the area-type group (lines for transects, polygons for plots, points for points); polygon rings close (errors). Each shape lies near its location's coordinates (warning) |
+| D30 | dataset | error / warning | `sampling_location_geometries`: valid RFC 7946; no `crs` member other than WGS84; every `samplingLocationID` exists; geometry type fits the area-type group (lines for transects, polygons for plots, points for points); polygon rings close (errors). Each shape lies near its sampling location's coordinates (warning) |
 
 Removed, kept with `status: removed`: D01 and D02 (covered by Frictionless package validation; restore D02 if `uniqueKeys` proves unenforced), D12 (visit order), D15 (replaced by the 0–1 range on `proportionSearched`), D28 (split into D28a and D28b).
 
@@ -521,12 +521,12 @@ SITE-A,solarFacility,CA,06071,10.2,35.0012,-115.0034,50,Fictional site for testi
 siteID,eiaStatus,eiaPlantCode,facilityPhase,capacityMW_AC,projectFootprintArea_acres,constructionStartDate,commercialOperationDate
 SITE-A,notYetAssigned,,1,,,,
 
-# locations.csv
-locationID,siteID,parentLocationID,latitude,longitude,coordinateUncertainty_m,facilityElement,historicalLandUse,establishedDate,length_m,width_m,radius_m,truncationDistance_m,shape,designArea_m2
+# sampling_locations.csv
+samplingLocationID,siteID,parentSamplingLocationID,latitude,longitude,coordinateUncertainty_m,facilityElement,historicalLandUse,establishedDate,length_m,width_m,radius_m,truncationDistance_m,shape,designArea_m2
 LOC-T01,SITE-A,,35.0021,-115.0040,5,pvArray,desert,2023-02-15,250,,,10,,
 
 # surveys.csv
-surveyID,locationID,eventStart,eventEnd,surveyStatus,detectionsRecorded,primaryObserverID,secondaryObserverIDs,proportionSearched,searchedArea_m2,areaReductionReason,surveyComments
+surveyID,samplingLocationID,eventStart,eventEnd,surveyStatus,detectionsRecorded,primaryObserverID,secondaryObserverIDs,proportionSearched,searchedArea_m2,areaReductionReason,surveyComments
 SURV-001,LOC-T01,2023-03-02T07:30:00-08:00,2023-03-02T07:45:00-08:00,completed,true,TECH-01,TECH-02,1,,,
 
 # survey_covariates.csv
@@ -547,7 +547,7 @@ OBS-0002,SURV-001,Gopherus agassizii,sign,1,featureCount,,,,,1.25,,,,,true,false
 **Tests**
 
 - `tests/valid/`: the example, plus one minimal package for each other area-type group: a fixed-area vegetation plot using percentCover, and a variable-area plot using `searchedArea_m2`.
-- `tests/invalid/`: one folder per schema-level failure, named after the field and problem (for example quantity-zero), holding a minimal package and `expected.yaml` naming the error and field. At least: zero `quantity`; unknown `siteType` code; duplicate (`locationID`, `eventStart`); duplicate (`eiaPlantCode`, `facilityPhase`); orphan `surveyID`; orphan `parentLocationID`; `project.id` with capitals; missing required resource; `secondaryObserverIDs` containing a space; contributor using `role` instead of `roles`.
+- `tests/invalid/`: one folder per schema-level failure, named after the field and problem (for example quantity-zero), holding a minimal package and `expected.yaml` naming the error and field. At least: zero `quantity`; unknown `siteType` code; duplicate (`samplingLocationID`, `eventStart`); duplicate (`eiaPlantCode`, `facilityPhase`); orphan `surveyID`; orphan `parentSamplingLocationID`; `project.id` with capitals; missing required resource; `secondaryObserverIDs` containing a space; contributor using `role` instead of `roles`.
 - Tests for rules-file rules wait for the `rewi-validator` phase.
 
 ## 12. User guide topics (`docs/user-guide.md`)
@@ -562,7 +562,7 @@ OBS-0002,SURV-001,Gopherus agassizii,sign,1,featureCount,,,,,1.25,,,,,true,false
 - Observer fields hold codes, never names.
 - `facilityPhase`: use the EIA-860 generator ID when a phase matches one generator.
 - Project footprint versus project boundary for wind facilities.
-- Exporting WGS84 GeoJSON from QGIS and ArcGIS for `location_geometries`.
+- Exporting WGS84 GeoJSON from QGIS and ArcGIS for `sampling_location_geometries`.
 - How to request a new keyword theme or vocabulary value.
 
 ## 13. Phases and definition of done

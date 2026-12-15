@@ -112,7 +112,7 @@ and [GS] use `Samplerate`, so the importer accepts both.
 | GUANO `TE` | `timeExpansionFactor` | default 1 |
 | `WA|Song Meter|Audio settings` `gain`, `hpf`, `trig level`, `trig window`, `trig max len`, `trig min/max freq` | `gain_dB`, `highPassFilter_Hz`, `triggerLevel_dB`, `triggerWindow_s`, `maxFileLength_s`, `triggerMin/MaxFrequency_Hz` | channel of the recording; **unverified** that `trig max len` means max file length |
 | GUANO `Filter HP` / `Filter LP` | `highPassFilter_Hz` / `lowPassFilter_Hz` | kHz × 1000; only when the Song Meter JSON is absent |
-| GUANO `Loc Position` / meta.csv LATITUDE, LONGITUDE | (none) | checked against `locations`; warn if the point is more than `coordinateUncertainty_m` away |
+| GUANO `Loc Position` / meta.csv LATITUDE, LONGITUDE | (none) | checked against `sampling_locations`; warn if the point is more than `coordinateUncertainty_m` away |
 | file extension / `OUT FILE ZC` | `recordingMode` | `.wav` → `fullSpectrum`, `.zc` → `zeroCrossing` |
 
 ### 2.2 recordings and identifications (id.csv, one row = one file or segment)
@@ -194,13 +194,13 @@ then takes the code the automated row used. This is an open question (8). `isVou
 id.csv carries no site, station, effort or person. The sidecar (`--config kaleidoscope-import.yaml`) gives:
 
 ```yaml
-package: {descriptor: datapackage.json, basePackage: ../existing-package}  # sites, locations, taxa come from here
+package: {descriptor: datapackage.json, basePackage: ../existing-package}  # sites, sampling locations, taxa come from here
 timeZone: America/Los_Angeles      # IANA name, or a fixed offset "-07:00" for a detector kept on standard time
 deployments:
   - folder: "STA-01/2026-07*"      # glob on FOLDER (relative to the input root)
     deploymentID: DEP-01
     siteID: SITE-B
-    locationID: STA-01
+    samplingLocationID: STA-01
     deploymentStart: 2026-07-01T19:00:00-07:00
     deploymentEnd: 2026-07-04T06:00:00-07:00     # or "lastFile" to take the last recording, with a warning
     deploymentEndReason: endOfStudy

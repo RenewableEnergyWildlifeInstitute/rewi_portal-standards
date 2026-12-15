@@ -57,29 +57,29 @@ there when you reach it.
 | 1 | `sites` | always | a study site: an infrastructure site (solar, wind, transmission) or a reference or other site |
 | 2 | `site_facilities` | for every site whose `siteType` is `solarFacility` or `windFacility` (rule D03) | the solar or wind facility at a site |
 | 3 | `transmission_lines` | for every site whose `siteType` is `transmission` (rule D36) | a transmission line on a transmission site |
-| 4 | `turbines` | when a location is at a wind turbine, or turbines were curtailed (rule D37) | a wind turbine that a location or curtailment regime refers to |
+| 4 | `turbines` | when a sampling location is at a wind turbine, or turbines were curtailed (rule D37) | a wind turbine that a sampling location or curtailment regime refers to |
 | 5 | `curtailment_regimes` | when turbines were curtailed (rule D39) | one curtailment regime |
 | 6 | `turbine_curtailment_regimes` | with `curtailment_regimes` | a turbine that followed a regime |
 | 7 | `site_references` | for every reference site | which infrastructure site a reference site is compared with |
 | 8 | `taxa` | always | a taxon named anywhere in the workbook |
-| 9 | `locations` | always | an established plot, transect or point |
-| 10 | `location_dimensions` | when the area type needs a dimension (rule D06) | the design dimensions of one location |
-| 11 | `location_groups` | optional | a location's membership in one block, pair or cluster |
-| 12 | `location_habitats` | optional | one habitat class at a location (up to three per location) |
-| 13 | `location_facilities` | optional | ground details at a location on infrastructure |
-| 14 | `location_solar_arrays` | optional | solar-array details at a location inside an array |
-| 15 | `location_turbines` | for locations with `facilityElement` `turbine` (rule D37) | the turbine a location is at |
-| 16 | `location_transmission_lines` | for locations with `facilityElement` `transmissionStructure` or `rightOfWay` (rule D36) | the line a location is on |
-| 17 | `location_management` | optional | one vegetation management period of a location |
+| 9 | `sampling_locations` | always | an established plot, transect or point |
+| 10 | `sampling_location_dimensions` | when the area type needs a dimension (rule D06) | the design dimensions of one sampling location |
+| 11 | `sampling_location_groups` | optional | a sampling location's membership in one block, pair or cluster |
+| 12 | `sampling_location_habitats` | optional | one habitat class at a sampling location (up to three per sampling location) |
+| 13 | `sampling_location_facilities` | optional | ground details at a sampling location on infrastructure |
+| 14 | `sampling_location_solar_arrays` | optional | solar-array details at a sampling location inside an array |
+| 15 | `sampling_location_turbines` | for sampling locations with `facilityElement` `turbine` (rule D37) | the turbine a sampling location is at |
+| 16 | `sampling_location_powerlines` | for sampling locations with `facilityElement` `transmissionStructure` or `rightOfWay` (rule D36) | the line a sampling location is on |
+| 17 | `sampling_location_management` | optional | one vegetation management period of a sampling location |
 | 18 | `surveys` | always | one survey visit, including visits with no detections |
 | 19 | `survey_covariates` | optional | one weather or other condition recorded for a survey |
 | 20 | `observations` | always (header only when nothing was detected) | one detection during a survey |
 | 21 | `opportunistic_observations` | optional | one sighting made outside a survey |
 
 **How tables link.** Each table has an identifier column, its *key*, underlined in red in
-the header (for example `siteID`, `locationID`, `surveyID`; in `taxa` it is
+the header (for example `siteID`, `samplingLocationID`, `surveyID`; in `taxa` it is
 `scientificName`). Other tables refer to a row by repeating its identifier exactly: a
-location names its `siteID`, a survey its `locationID`, an observation its `surveyID` and
+sampling location names its `siteID`, a survey its `samplingLocationID`, an observation its `surveyID` and
 its `scientificName`. Identifiers are case-sensitive, so `LOC-01` and `loc-01` are
 different.
 
@@ -97,14 +97,16 @@ row stay in view as you scroll.
 | Header looks like | Means |
 | --- | --- |
 | dark blue, white text | Required: every row needs a value |
-| light blue, black text | Optional: leave blank if not recorded, unless a rule requires it (the note says so) |
+| light blue, black text | Optional: leave blank if not recorded, unless the note says when it is needed |
+| *italic* name | The column has a defined vocabulary: only the values on its list are accepted (see the *Vocabularies* sheet) |
 | red underline | The table's identifier (primary key) |
 
 **Hover over a column name** to read its note. Each note gives, in this order: the column
-name; what the value is, how to record it, when to leave it blank and which rules apply;
-the **Unit**; the **Type**; **Required** or **Optional**; **Allowed** (ranges, patterns,
-"greater than 0"); **Values** (the allowed codes, when the list is short, and the name of
-its vocabulary); **Key** (identifier, unique combinations, links to other tables); and an
+name; what the value is, how to record it and when to leave it blank, with example values
+in quotes (type them without the quotes); the **Unit**; the **Type**; **Required** or
+**Optional**; for a column with a defined vocabulary, the **Vocabulary** to use and its
+**Values** (listed when the list is short); **Allowed** (ranges, patterns, "greater than
+0"); **Key** (identifier, unique combinations, links to other tables); and an
 **Example**. Read the notes of every column before the first field day: they are where the
 standard is defined.
 
@@ -112,7 +114,8 @@ standard is defined.
 
 ### Coded values (dropdowns)
 
-A column with a list of allowed values has a dropdown in every cell. The dropdown offers
+A column with a defined vocabulary (a list of allowed values) has its name in *italics*,
+its note names the vocabulary, and it has a dropdown in every cell. The dropdown offers
 the current (active) values of its vocabulary; their meanings are on the *Vocabularies*
 sheet. Excel refuses anything else typed into the cell. Values are case-sensitive: type
 `mown`, not `Mown`.
@@ -124,7 +127,7 @@ Two coded columns can hold more than one value:
 | Column | Example |
 | --- | --- |
 | `observations.behavior` | `flying;nectaring` (in the order seen) |
-| `location_management.managementMethods` | `prescribedFire;mown` |
+| `sampling_location_management.managementMethods` | `prescribedFire;mown` |
 
 Pick one value from the dropdown, or type several values from the same list separated by
 `;` with **no spaces**. When you type a list, Excel shows an information message ("Choose
@@ -165,18 +168,18 @@ Observer codes in `surveys.secondaryObserverIDs` are also separated by `;` with 
 | `capacityMW_AC` | megawatts AC (not DC) |
 | `latitude`, `longitude` | decimal degrees, WGS84; longitude is negative in the western hemisphere |
 | `proportionSearched`, `panelDensity` | a proportion from 0 to 1, not a percent (`0.4`, not `40`) |
-| `location_habitats.percentCover` | a percent from 0 to 100 |
+| `sampling_location_habitats.percentCover` | a percent from 0 to 100 |
 | `mowingsPerYear` | times per year, on average (`0.5` for every other year) |
 | `survey_covariates.value` | the unit in that row's `unit` column (see [Survey covariates](#survey-covariates)) |
 
 ### true and false
 
 Columns such as `taxa.incidental`, `surveys.detectionsRecorded` and
-`location_facilities.graded` take the words `true` or `false`, from their dropdown.
+`sampling_location_facilities.graded` take the words `true` or `false`, from their dropdown.
 
 ### Identifiers and codes
 
-`siteID`, `locationID`, `surveyID` and observer codes use only letters, digits,
+`siteID`, `samplingLocationID`, `surveyID` and observer codes use only letters, digits,
 underscore, dot or hyphen, with no spaces, for example `SURV-001`; keep your other codes
 to the same characters. `countyFIPS` keeps its leading zero (`06071`); the column is Text, so Excel
 keeps it.
@@ -216,9 +219,9 @@ use **Paste Special → Values**, then check the pasted cells against the header
 - A `transmission` site has one `transmission_lines` row per line, and no
   `site_facilities` row. `hifldLineID` is the line's ID in the HIFLD Electric Power
   Transmission Lines dataset, if you know it. A gen-tie line belonging to a solar or wind
-  facility is not a transmission site: its locations use `facilityElement` `genTie`.
-- List a turbine in `turbines` only when a location refers to it (in
-  `location_turbines`). `uswtdbCaseID` is its `case_id` in the US Wind Turbine Database.
+  facility is not a transmission site: its sampling locations use `facilityElement` `genTie`.
+- List a turbine in `turbines` only when a sampling location refers to it (in
+  `sampling_location_turbines`). `uswtdbCaseID` is its `case_id` in the US Wind Turbine Database.
 
 ### curtailment_regimes and turbine_curtailment_regimes
 
@@ -241,12 +244,12 @@ with. Give it one row per infrastructure site it is a reference for:
 - `unpairedControl`: represents its land cover or management type, compared without being
   matched to this site.
 
-Every location on a reference site has `facilityElement` `notOnFacility`. A reference plot
+Every sampling location on a reference site has `facilityElement` `notOnFacility`. A reference plot
 **on the infrastructure site itself** (for example just outside the fence) is not a
-reference site. It is a location on that site with `facilityElement` `notOnFacility`,
-grouped in a `location_groups` `pair` with the locations it is compared with.
+reference site. It is a sampling location on that site with `facilityElement` `notOnFacility`,
+grouped in a `sampling_location_groups` `pair` with the sampling locations it is compared with.
 
-### locations
+### sampling_locations
 
 - `latitude` and `longitude` are the plot centre, the survey point, or the **start point**
   of a transect.
@@ -257,33 +260,33 @@ grouped in a `location_groups` `pair` with the locations it is compared with.
   (`prairie`, `shrubland`, `woodland`, `desert`, `wetland`, `riparian`, `openWater`) mean
   the habitat class of that name, as defined below.
 
-### location_dimensions
+### sampling_location_dimensions
 
-- One row per location that has a design dimension: its `locationID`, then `length_m`,
+- One row per sampling location that has a design dimension: its `samplingLocationID`, then `length_m`,
   `width_m`, `radius_m`, `truncationDistance_m`, `shape` and `designArea_m2`.
 - Which of them you fill in depends on the protocol's area type: see the table in the
-  [user guide](user-guide.md#location-dimensions-by-area-type). A location whose area type
+  [user guide](user-guide.md#location-dimensions-by-area-type). A sampling location whose area type
   needs none of them (for example a `variableRadiusPoint` with no truncation distance) has
   no row.
 
-### location_groups
+### sampling_location_groups
 
-One row per location and group; locations with the same `groupType` and `groupID` form one
-group, whatever site they are on. A location can be in several groups, even several of one
+One row per sampling location and group; sampling locations with the same `groupType` and `groupID` form one
+group, whatever site they are on. A sampling location can be in several groups, even several of one
 type (for example a reference plot matched with two facilities).
 
 | groupType | Use it for |
 | --- | --- |
-| `block` | Locations laid out together so that each treatment or condition being compared (under panels, between rows, reference) appears in the block |
-| `pair` | **Two or more** locations matched to be compared with each other, on one site or across sites: for example a plot inside the array and its reference plot outside the fence, or all points of a cluster on the facility plus all points of a cluster on a reference site |
-| `cluster` | Locations close enough that their results are not independent (points along one transect, plots in one field), with no design intent |
+| `block` | Sampling locations laid out together so that each treatment or condition being compared (under panels, between rows, reference) appears in the block |
+| `pair` | **Two or more** sampling locations matched to be compared with each other, on one site or across sites: for example a plot inside the array and its reference plot outside the fence, or all points of a cluster on the facility plus all points of a cluster on a reference site |
+| `cluster` | Sampling locations close enough that their results are likely not independent (spatial dependence), with no design intent: for example points along one transect, plots in one field, or five acoustic detectors within 200 m of each other along one fence line |
 
-### location_habitats
+### sampling_location_habitats
 
-Up to three rows per location, one per habitat class.
+Up to three rows per sampling location, one per habitat class.
 
 **Classify by the first class that fits.** The classes are listed in a fixed order, on the
-*Vocabularies* sheet and in the dropdown. For each part of the location, go down the list
+*Vocabularies* sheet and in the dropdown. For each part of the sampling location, go down the list
 and take the **first** class whose definition fits, even if a later one also fits:
 
 1. `panelRows`: the ground directly beneath the panels, whatever grows there. Aisles
@@ -305,27 +308,34 @@ and take the **first** class whose definition fits, even if a later one also fit
 These are short forms; the full definitions, with their NLCD class numbers, are on the
 *Vocabularies* sheet.
 
-- `rank` 1 is the class covering the **largest area** of the location, then 2 and 3 in
-  decreasing area. Each rank once per location.
-- `percentCover` is optional. When given, the classes of one location add up to 100 or
+- `rank` 1 is the class covering the **largest area** of the sampling location, then 2 and 3 in
+  decreasing area. Each rank once per sampling location.
+- `percentCover` is optional. When given, the classes of one sampling location add up to 100 or
   less (rule D10), and a lower rank never has more cover than a higher one.
 
-### location_facilities, location_solar_arrays, location_turbines, location_transmission_lines
+### sampling_location_facilities, sampling_location_solar_arrays, sampling_location_turbines, sampling_location_powerlines
 
-- `location_facilities` is for locations on any infrastructure site (solar, wind or
-  transmission) whose `facilityElement` is not `notOnFacility` (rule D08).
-- `location_solar_arrays` is only for locations with `facilityElement` `pvArray` on a
+- `sampling_location_facilities` is for sampling locations on any infrastructure site (solar, wind or
+  transmission) whose `facilityElement` is not `notOnFacility` (rule D08). It also records
+  the **fence** between the sampling location and outside the infrastructure: `fenceType`
+  (`noFence` where the infrastructure is unfenced, as at many turbines), `fenceHeight_m`,
+  and `fenceGaps`: `none`, `intentional` (built in, such as a raised bottom or wildlife
+  passages), `unintentional` (washouts, dig-unders, damage, gates left open) or
+  `intentionalAndUnintentional`; the size of the largest gap in `fenceGapWidth_m` and
+  `fenceGapHeight_m` (in metres); and other gaps in `fenceGapComments`. With `noFence`, leave the
+  other fence columns blank (rule D41).
+- `sampling_location_solar_arrays` is only for sampling locations with `facilityElement` `pvArray` on a
   `solarFacility` site (rule D38). `panelDensity` is the **ground coverage ratio** (GCR):
   the panel area projected onto the ground divided by the ground area, roughly panel
   width ÷ row spacing. A proportion from 0 to 1, for example `0.4`.
-- `location_turbines` names the turbine for each location with `facilityElement`
-  `turbine` (rule D37); `distanceToTurbine_m` is 0 for a location on the turbine itself.
-- `location_transmission_lines` names the line for each location with `facilityElement`
+- `sampling_location_turbines` names the turbine for each sampling location with `facilityElement`
+  `turbine` (rule D37); `distanceToTurbine_m` is 0 for a sampling location on the turbine itself.
+- `sampling_location_powerlines` names the line for each sampling location with `facilityElement`
   `transmissionStructure` or `rightOfWay` (rule D36).
 
-### location_management
+### sampling_location_management
 
-One row per management period of a location. Periods of one location must not overlap
+One row per management period of a sampling location. Periods of one sampling location must not overlap
 (rule D09).
 
 - `validFrom` is the first day of the period and `validTo` its **last day**; both are
@@ -377,8 +387,8 @@ in the `unit` column:
 
 `statistic` says what the value summarises: `mean`, `minimum` or `maximum` over the
 survey, or `instantaneous` for a single reading. `source` says where it came from, for
-example `inSituMeasurement` (measured at the location) or `onSiteWeatherStation`.
-`instrument` is the make and model of the meter for values measured at the location;
+example `inSituMeasurement` (measured at the sampling location) or `onSiteWeatherStation`.
+`instrument` is the make and model of the meter for values measured at the sampling location;
 leave it empty for values from a station or a gridded product.
 
 **Globe temperature.** On solar sites, record the black globe temperature (radiant heat
@@ -426,8 +436,8 @@ through the rules for the sheets you filled in. The ones crews most often miss:
 | --- | --- |
 | D03 | every solar or wind site has exactly one `site_facilities` row |
 | D06, D14, D19 | geometry, searched-area and distance fields fit the area type |
-| D09 | management periods of one location do not overlap |
-| D10 | habitat cover of one location adds up to 100 or less |
+| D09 | management periods of one sampling location do not overlap |
+| D10 | habitat cover of one sampling location adds up to 100 or less |
 | D13 | `detectionsRecorded` is `true` exactly when the survey has observations |
 | D31, D32 | `mowingsPerYear` and `managementMethods` fit together |
 | R02 | every date-time has a `±hh:mm` offset, not `Z` |
@@ -460,7 +470,7 @@ python scripts/xlsx_to_package.py my-data.xlsx my-package/ --descriptor my-datap
   `profiles/rewi-observational/examples/example-tortoise/datapackage.json`). Its resources list
   is rebuilt for you. Without `--descriptor`, the example's fictional metadata is copied
   and a warning says to replace it.
-- If you have a `location_geometries.geojson`, copy it into `my-package/` first and list it
+- If you have a `sampling_location_geometries.geojson`, copy it into `my-package/` first and list it
   in the descriptor's resources; a resource that is not a table is kept only when its file
   is already in the output folder.
 - The script writes whole numbers without `.0`, Excel dates as `YYYY-MM-DD`, `true` and
@@ -474,7 +484,7 @@ python scripts/xlsx_to_package.py my-data.xlsx my-package/ --descriptor my-datap
 ### Option 2: Excel only
 
 For each table sheet that has rows, and for each required sheet (`sites`, `taxa`,
-`locations`, `surveys`, `observations`) even if empty: **File → Save As → CSV UTF-8
+`sampling_locations`, `surveys`, `observations`) even if empty: **File → Save As → CSV UTF-8
 (Comma delimited)**, named exactly as the sheet plus `.csv` (for example `surveys.csv`).
 Excel saves only the sheet that is open, so repeat for each sheet. Keep every column, even
 empty ones: a CSV with a missing column is rejected. Leave out optional sheets with no
@@ -512,7 +522,7 @@ On the portal, create a dataset with the package type *Wildlife field observatio
   picked from the file name when it can be: `surveys.csv` gets *Surveys*); or
 - if you used Option 1, zip `my-package/` and use **Import data package**.
 
-Upload `location_geometries.geojson`, if you have one, as a **Supplementary file**. The
+Upload `sampling_location_geometries.geojson`, if you have one, as a **Supplementary file**. The
 portal then validates each file and the package as a whole, and shows the problems by
 file, row and column. Its *Uploading data* page in the portal documentation describes
 each step.

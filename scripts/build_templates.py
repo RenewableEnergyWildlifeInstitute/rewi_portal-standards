@@ -103,6 +103,9 @@ REQUIRED_FILL = PatternFill('solid', fgColor='1F4E79')
 OPTIONAL_FILL = PatternFill('solid', fgColor='D9E1F2')
 REQUIRED_FONT = Font(bold=True, color='FFFFFF')
 OPTIONAL_FONT = Font(bold=True, color='000000')
+#: Header of a column with a defined vocabulary: the same colours, in italics.
+REQUIRED_VOCAB_FONT = Font(bold=True, italic=True, color='FFFFFF')
+OPTIONAL_VOCAB_FONT = Font(bold=True, italic=True, color='000000')
 KEY_BORDER = Border(bottom=Side(style='thick', color='C00000'))
 HEADING_FONT = Font(bold=True, size=14)
 SUBHEADING_FONT = Font(bold=True, size=12)
@@ -283,6 +286,28 @@ def range_name(prefix, name):
 
 # -- describing a field ---------------------------------------------------------
 
+#: Rule references in help text, e.g. "(rule D39)" or "(rules AC07, AC09)".
+#: The template's help describes what to enter; the rules are on the Rules sheet.
+RULE_REF = re.compile(r'\s*\((?:see )?rules? [A-Z]+[0-9]+[a-z]?(?:(?:, | and | or )[A-Z]+[0-9]+[a-z]?)*\)')
+
+
+RULE_IDS = r'rules? [A-Z]+[0-9]+[a-z]?(?:(?:, | and | or )[A-Z]+[0-9]+[a-z]?)*'
+RULE_IN_PARENS = re.compile(r'\((?:see )?' + RULE_IDS + r'; |; (?:see )?' + RULE_IDS + r'(?=\))')
+
+
+def help_text(text):
+    """``text`` without references to rule IDs."""
+    return RULE_REF.sub('', RULE_IN_PARENS.sub(lambda m: '(' if m.group(0).startswith('(') else '',
+                                               text or ''))
+
+
+def header_font(field):
+    vocab = bool(field.get('rewi:vocabulary'))
+    if is_required(field):
+        return REQUIRED_VOCAB_FONT if vocab else REQUIRED_FONT
+    return OPTIONAL_VOCAB_FONT if vocab else OPTIONAL_FONT
+
+
 def unit(field):
     return field.get(UNIT) or ''
 
@@ -354,15 +379,21 @@ def example_for(profile, table, field):
 
 
 def vocabulary_text(field):
+    """The note's lines on a column's vocabulary: which one, and its values."""
     name = field.get('rewi:vocabulary')
     if not name:
-        return ''
+        return []
     active = [r['value'] for r in vocabulary_rows(name) if r['status'] == 'active']
-    listed = ', '.join(active)
-    if len(listed) <= NOTE_VALUES_MAX:
-        return '{} (list "{}"; dropdown; meanings on the Vocabularies sheet)'.format(listed, name)
-    return '{} values in the list "{}" (dropdown; meanings on the Vocabularies sheet)'.format(
-        len(active), name)
+    lines = ['Vocabulary: "{}". Use only its values; the Vocabularies sheet gives each '
+             'value\'s meaning.'.format(name)]
+    listed = ', '.join('"{}"'.format(v) for v in active)
+    if not active:
+        lines.append('Values: none yet; leave blank or ask for a value')
+    elif len(listed) <= NOTE_VALUES_MAX:
+        lines.append('Values: {} (dropdown)'.format(listed))
+    else:
+        lines.append('Values: {} (dropdown; all are on the Vocabularies sheet)'.format(len(active)))
+    return lines
 
 
 def note_text(profile, table, field):
@@ -370,14 +401,16 @@ def note_text(profile, table, field):
     values, vocabulary, key and links, example."""
     lines = [field['name'] + (' (' + field['title'] + ')' if field.get('title') else '')]
     if field.get('description'):
-        lines.append(field['description'])
+        lines.append(help_text(field['description']))
     lines.append('')
     if unit(field):
         lines.append('Unit: ' + unit(field))
     lines.append('Type: ' + type_text(field))
     lines.append('Required: fill in on every row' if is_required(field) else
-                 'Optional: leave blank if not recorded (unless a rule above requires it)')
-    for label, text in (('Allowed', constraint_text(field)), ('Values', vocabulary_text(field)),
+                 'Optional: leave blank if not recorded, unless the description above '
+                 'says when it is needed')
+    lines.extend(vocabulary_text(field))
+    for label, text in (('Allowed', constraint_text(field)),
                         ('Key', key_text(table, field)),
                         ('Example', example_for(profile, table, field))):
         if text:
@@ -531,7 +564,7 @@ def _table_sheet(wb, profile, table, data, list_names, key_names):
         cell = ws.cell(row=1, column=col, value=field['name'])
         required = is_required(field)
         cell.fill = REQUIRED_FILL if required else OPTIONAL_FILL
-        cell.font = REQUIRED_FONT if required else OPTIONAL_FONT
+        cell.font = header_font(field)
         if field['name'] in pk:
             cell.border = KEY_BORDER
         note = note_text(profile, table, field)
@@ -674,7 +707,7 @@ def _start_sheet(ws, profile, example):
         links = '; '.join('{} → {}.{}'.format(', '.join(f), res, ', '.join(t))
                           for f, res, t in table.references())
         rows.append((i, table.name, 'required' if table.required else 'optional',
-                     ' + '.join(pk), links, table.schema.get('description', '')))
+                     ' + '.join(pk), links, help_text(table.schema.get('description', ''))))
     r = _write_rows(ws, rows, start=r, bold_first=True)
     for res in profile.other_resources:
         para('{} ({}) is not a table and is not in this workbook; see the user guide.'.format(
@@ -683,7 +716,7 @@ def _start_sheet(ws, profile, example):
     heading('How tables link')
     para('Each table has an identifier column (the key, underlined in red in the header). '
          'Other tables refer to a row by copying its identifier exactly, for example every '
-         'survey names its locationID, and every observation names its surveyID and its '
+         'survey names its samplingLocationID, and every observation names its surveyID and its '
          'scientificName from taxa. Fill a table before the tables that point at it: the '
          'link columns then offer a dropdown of the identifiers already entered. Identifiers '
          'are case-sensitive and must match exactly.', height=60)
@@ -694,8 +727,10 @@ def _start_sheet(ws, profile, example):
         'Every column must stay, even if you leave it empty.',
         'Hover over a column header to see its description, type, units, allowed values and '
         'an example. The Field guide sheet lists the same for every column.',
-        'Columns with a list of allowed values have a dropdown. The values, with their '
-        'meaning, are on the Vocabularies sheet.',
+        'Some columns have a defined vocabulary: a fixed list of allowed values. Their '
+        'headers are in italics, their note names the vocabulary, and they have a dropdown. '
+        'Refer to the Vocabularies sheet for every allowed value and what it means. A value '
+        'that is not on the list will be rejected.',
         'Leave a cell empty when the value was not recorded. Do not write NA, null, - or 0 '
         'for "missing".',
         'Dates are text as YYYY-MM-DD. Date-times are local time with the UTC offset in '
@@ -703,8 +738,8 @@ def _start_sheet(ws, profile, example):
         'formatted as Text; keep them that way.',
         'true/false columns take the words true or false.',
         'Excel checks some things as you type (dropdowns, number ranges, date shapes), but '
-        'not values you paste, and not the rules on the Rules sheet. Validation after '
-        'export is the real check.',
+        'not values you paste, and not how columns and tables fit together. Validation '
+        'after export is the real check.',
         'Optional tables can be left with the header row only.',
     ]:
         para('• ' + text, height=30)
@@ -752,7 +787,12 @@ def _start_sheet(ws, profile, example):
     r += 1
     legend = ws.cell(row=r, column=1, value='fieldName')
     legend.fill, legend.font = OPTIONAL_FILL, OPTIONAL_FONT
-    ws.cell(row=r, column=2, value='Optional column (some are required by a rule; see the note)')
+    ws.cell(row=r, column=2, value='Optional column (the note says when it is needed)')
+    r += 1
+    legend = ws.cell(row=r, column=1, value='fieldName')
+    legend.fill, legend.font = OPTIONAL_FILL, OPTIONAL_VOCAB_FONT
+    ws.cell(row=r, column=2, value='Italics: the column has a defined vocabulary; '
+                                   'see the Vocabularies sheet')
     r += 1
     legend = ws.cell(row=r, column=1, value='fieldName')
     legend.fill, legend.font, legend.border = OPTIONAL_FILL, OPTIONAL_FONT, KEY_BORDER
@@ -761,7 +801,7 @@ def _start_sheet(ws, profile, example):
     heading('Other sheets')
     for sheet, text in ((GUIDE, 'every column of every table'),
                         (VOCABS, 'every allowed value with its meaning'),
-                        (RULES, 'the rules that tie columns and tables together')):
+                        (RULES, 'the checks run on your data after export, in plain language')):
         ws.cell(row=r, column=1, value=sheet).font = BOLD
         ws.cell(row=r, column=2, value=text)
         r += 1
@@ -774,7 +814,7 @@ def _guide_sheet(ws, profile):
     for table in profile.tables:
         for field in table.fields:
             rows.append([table.name, field['name'] + (' (' + field['title'] + ')' if field.get('title') else ''),
-                         field.get('description', ''), unit(field), type_text(field),
+                         help_text(field.get('description', '')), unit(field), type_text(field),
                          'required' if is_required(field) else 'optional',
                          constraint_text(field), field.get('rewi:vocabulary', ''),
                          key_text(table, field), example_for(profile, table, field)])
@@ -809,7 +849,7 @@ def _rules_sheet(ws, profile):
         applies = rule.get('applies_to') or []
         applies = ', '.join(applies) if isinstance(applies, list) else str(applies)
         rows.append([rule['id'], rule.get('title', ''), applies, rule.get('severity', ''),
-                     rule.get('description', ''),
+                     help_text(rule.get('explanation') or rule.get('description', '')),
                      'yes' if rule['id'] in CHECKED_RULES else 'not yet: check by hand'])
     _write_rows(ws, rows, bold_first=True)
     _sheet_tail(ws, [8, 34, 30, 14, 80, 22], len(rows))

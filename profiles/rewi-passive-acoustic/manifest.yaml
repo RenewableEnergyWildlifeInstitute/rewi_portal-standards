@@ -24,14 +24,14 @@ resources:
   - {name: turbine_curtailment_regimes, path: turbine_curtailment_regimes.csv, schema_from: core,    required: false}  # rule D39
   - {name: site_references,             path: site_references.csv,             schema_from: core,    required: false}  # reference sites; rules D34, D35
   - {name: taxa,                        path: taxa.csv,                        schema_from: core,    required: true}
-  - {name: locations,                   path: locations.csv,                   schema_from: core,    required: true}      # detector stations
-  - {name: location_groups,             path: location_groups.csv,             schema_from: core,    required: false}
-  - {name: location_habitats,           path: location_habitats.csv,           schema_from: core,    required: false}
-  - {name: location_facilities,         path: location_facilities.csv,         schema_from: core,    required: false}
-  - {name: location_solar_arrays,       path: location_solar_arrays.csv,       schema_from: core,    required: false}  # rule D38
-  - {name: location_turbines,           path: location_turbines.csv,           schema_from: core,    required: false}  # rule D37
-  - {name: location_transmission_lines, path: location_transmission_lines.csv, schema_from: core,    required: false}  # rule D36
-  - {name: location_management,         path: location_management.csv,         schema_from: core,    required: false}
+  - {name: sampling_locations,                   path: sampling_locations.csv,                   schema_from: core,    required: true}      # detector stations
+  - {name: sampling_location_groups,             path: sampling_location_groups.csv,             schema_from: core,    required: false}
+  - {name: sampling_location_habitats,           path: sampling_location_habitats.csv,           schema_from: core,    required: false}
+  - {name: sampling_location_facilities,         path: sampling_location_facilities.csv,         schema_from: core,    required: false}
+  - {name: sampling_location_solar_arrays,       path: sampling_location_solar_arrays.csv,       schema_from: core,    required: false}  # rule D38
+  - {name: sampling_location_turbines,           path: sampling_location_turbines.csv,           schema_from: core,    required: false}  # rule D37
+  - {name: sampling_location_powerlines, path: sampling_location_powerlines.csv, schema_from: core,    required: false}  # rule D36
+  - {name: sampling_location_management,         path: sampling_location_management.csv,         schema_from: core,    required: false}
   - {name: deployments,                 path: deployments.csv,                 schema_from: profile, required: true}
   - {name: deployment_covariates,       path: deployment_covariates.csv,       schema_from: profile, required: false}
   - {name: recordings,                  path: recordings.csv,                  schema_from: profile, required: true}

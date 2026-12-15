@@ -1,0 +1,2 @@
+curtailmentRegimeID,startDate,endDate,dailyStartReference,dailyStartOffset_min,dailyEndReference,dailyEndOffset_min,cutInSpeed_mps,featheredBelowCutIn,regimeComments
+CURT-1,2023-07-15,2023-10-15,sunset,-30,sunrise,30,5.0,true,Only above 10 degC
