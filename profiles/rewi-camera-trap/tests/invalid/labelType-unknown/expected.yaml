@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "identifications"
+field: "labelType"
+note: "enum"

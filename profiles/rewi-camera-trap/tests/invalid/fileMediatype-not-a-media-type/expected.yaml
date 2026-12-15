@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "media"
+field: "fileMediatype"
+note: "pattern"

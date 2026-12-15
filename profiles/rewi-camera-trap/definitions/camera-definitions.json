@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://standards.rewi.org/profiles/rewi-camera-trap/1.0.0/camera-definitions.json",
+  "title": "REWI Camera Trap definitions",
+  "description": "Shapes used only by the REWI Camera Trap profile. Shape only: conditions live in rules/camera-rules.yaml.",
+  "definitions": {
+    "protocol": {
+      "type": "object",
+      "description": "The REWI Camera Trap fields of protocol; the core protocol definition applies as well. Cameras are at fixed sampling locations.",
+      "required": [
+        "baitType",
+        "targetTaxaComplete"
+      ],
+      "properties": {
+        "baitType": {
+          "type": "string",
+          "rewi:vocabulary": "bait-types",
+          "enum": [
+            "none",
+            "scentPredator",
+            "scentPrey",
+            "scentConspecific",
+            "food",
+            "visual",
+            "auditory"
+          ]
+        }
+      }
+    }
+  }
+}

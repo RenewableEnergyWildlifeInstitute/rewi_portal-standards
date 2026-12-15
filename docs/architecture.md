@@ -32,6 +32,13 @@ adding a profile means adding a directory; no script names a profile.
     `deployment_covariates`, `recordings`, `classification_runs`, `identifications`,
     `presence`.
   - Its rules. Design and rationale: [design](design/rewi-passive-acoustic.md).
+- **REWI Camera Trap** (`profiles/rewi-camera-trap/`): camera traps at fixed sampling
+  locations, based on Camtrap DP 1.0.2 with REWI names.
+  - A protocol definition (requires `baitType`) and the profile's own tables:
+    `deployments`, `media`, `classification_runs`, `identifications`. Classification runs
+    and reviews work as in REWI Passive Acoustic; identifications are media- or event-level.
+  - Its rules (CT01–CT17). Design: [design](design/rewi-camera-trap.md); field-by-field
+    record: [Camtrap DP crosswalk](crosswalks/camtrap-dp.md#rewi-camera-trap-fields).
 
 A profile is `allOf` three schemas: the Data Package v2 profile, the core profile, and the
 profile's own shape.

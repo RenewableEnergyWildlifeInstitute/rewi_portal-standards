@@ -1,0 +1,4 @@
+error: "constraint-error"
+resource: "deployments"
+field: "cameraTilt_deg"
+note: "maximum"

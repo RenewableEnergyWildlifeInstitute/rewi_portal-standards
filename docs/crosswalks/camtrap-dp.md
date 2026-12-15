@@ -1,7 +1,7 @@
 # Crosswalk: REWI and Camtrap DP
 
 How REWI packages map to [Camtrap DP](https://camtrap-dp.tdwg.org/) and where the two
-differ. This covers sampling locations (Camtrap DP: locations), deployments and package metadata; observations come later.
+differ. This covers sampling locations (Camtrap DP: locations), deployments, package metadata, and every field of REWI Camera Trap.
 Checked on 2026-12-14 against Camtrap DP **1.0.2** (2025-06-10). Its data terms are the
 same as 1.0.1. Sources: the
 [data](https://camtrap-dp.tdwg.org/data/), [metadata](https://camtrap-dp.tdwg.org/metadata/)
@@ -64,8 +64,89 @@ with no Camtrap DP target. For Passive Acoustic export:
 - Frequencies, scores, pulse counts and review outcomes have no Camtrap DP column. Put
   them in `observationComments`, or leave them out.
 
+## REWI Camera Trap fields
+
+REWI Camera Trap (`profiles/rewi-camera-trap/`) is built on Camtrap DP 1.0.2 but uses REWI names (unit suffixes,
+codes for people) and the REWI core tables, so that the warehouse has one naming scheme across methods
+(decision 2026-12-15). This is the record of where every field went. An **export** writes Camtrap DP from a
+REWI Camera Trap package, keeping only the final answer of each file or event (rule CT15). An **import** runs
+the other way: one sampling location per distinct `locationID` (or coordinate pair), the site from the user,
+every Camtrap DP observation as a row of one run per `classifiedBy` and `classificationMethod`.
+
+### deployments
+
+| REWI Camera Trap | Camtrap DP 1.0.2 | Export |
+| --- | --- | --- |
+| `deploymentID` | `deploymentID` | Same |
+| `siteID` | *(none)* | `deploymentGroups` `site:<siteID>` |
+| `samplingLocationID` | `locationID` | Also write the sampling location's `latitude`, `longitude`, `coordinateUncertainty` (rounded up, at least 1) and `locationName` (blank) |
+| `deploymentStart`, `deploymentEnd` | `deploymentStart`, `deploymentEnd` | Same |
+| `deploymentEndReason` | *(none)* | `deploymentTags` `endReason:<value>` |
+| `retrievalDate` | *(none)* | Drop |
+| `setupByID` | `setupBy` | Same (a code) |
+| `captureMethod` | *(media and project)* | `project.captureMethod`; `activityDetectionAndTimeLapse` → both values |
+| `cameraMake`, `cameraModel` | `cameraModel` | `<make>-<model>` |
+| `cameraSerial` | `cameraID` | Same |
+| `firmwareVersion`, `triggerSensitivity`, `imagesPerTrigger`, `videoLength_s`, `timeLapseInterval_s` | *(none)* | `deploymentTags` or drop |
+| `triggerDelay_s` | `cameraDelay` | Rounded to a whole second |
+| `cameraHeight_m`, `cameraDepth_m` | `cameraHeight`, `cameraDepth` | Same values (metres) |
+| `cameraTilt_deg`, `cameraHeading_deg` | `cameraTilt`, `cameraHeading` | Rounded to whole degrees |
+| `detectionDistance_m` | `detectionDistance` | Same |
+| `featureType` | `featureType` | Same, except `fenceGap` → blank plus `deploymentTags` `feature:fenceGap` |
+| `baitUsed` | `baitUse` | Same; `protocol.baitType` → `deploymentTags` `bait:<type>` |
+| `timestampIssues` | `timestampIssues` | Same |
+| *(sampling_location_habitats)* | `habitat` | Labels with cover, e.g. `desert (70%)` |
+| *(sampling_location_groups)* | `deploymentGroups` | `<groupType>:<groupID>`, `\|`-separated |
+| *(facilityElement, sampling_location_facilities)* | `deploymentTags` | `facilityElement:<value>`, `fence:<fenceType>` … |
+| `deploymentComments` | `deploymentComments` | Same |
+
+### media
+
+| REWI Camera Trap | Camtrap DP 1.0.2 | Export |
+| --- | --- | --- |
+| `mediaID`, `deploymentID` | `mediaID`, `deploymentID` | Same |
+| `eventID` | *(observations.eventID)* | Copied onto the media file's observations |
+| `captureMethod` | `captureMethod` | Same; blank → the deployment's |
+| `mediaStart` | `timestamp` | Same |
+| `fileName`, `filePath`, `fileMediatype`, `filePublic`, `exifData` | `fileName`, `filePath`, `fileMediatype`, `filePublic`, `exifData` | Same; `filePath` is required in Camtrap DP |
+| `fileHash` | *(none)* | Drop |
+| *(identifications.isVoucher)* | `favorite` | `true` when a final-answer row of the file is a voucher |
+| `mediaComments` | `mediaComments` | Same |
+
+### classification_runs
+
+| REWI Camera Trap | Camtrap DP 1.0.2 | Export |
+| --- | --- | --- |
+| `classificationRunID … runComments` | *(none)* | Runs are REWI's: only the final answer (rule CT15) is exported |
+| `classificationMethod` | `classificationMethod` | `automated` → `machine`, `manual` → `human` |
+| `software`, `classifierName`, `classifierVersion`, `analystID` | `classifiedBy` | `<classifierName> <classifierVersion>` for automated runs, `analystID` for manual ones |
+| `runDate` | `classificationTimestamp` | The date at 00:00 with the package's UTC offset |
+
+### identifications (Camtrap DP observations)
+
+| REWI Camera Trap | Camtrap DP 1.0.2 | Export |
+| --- | --- | --- |
+| `identificationID` | `observationID` | Same |
+| `deploymentID`, `mediaID`, `eventID` | `deploymentID`, `mediaID`, `eventID` | Same |
+| `eventStart`, `eventEnd` | `eventStart`, `eventEnd` | For media level, both are the file's `timestamp` |
+| `observationLevel` | `observationLevel` | Same |
+| `labelType` | `observationType`, `cameraSetupType` | Same values; `cameraSetup` → `human` with `cameraSetupType` `setup` |
+| `scientificName` | `scientificName` | Same |
+| `individualCount` | `count` | Same |
+| `lifeStage`, `sex` | `lifeStage`, `sex` | Same; `unknown` → blank |
+| `behavior` | `behavior` | `;` → `\|` |
+| `individualID` | `individualID` | Same |
+| `distanceToCamera_m` | `individualPositionRadius` | Same |
+| `angleFromCenter_deg` | `individualPositionAngle` | Same |
+| `speed_mps` | `individualSpeed` | Same |
+| `bboxX`, `bboxY`, `bboxWidth`, `bboxHeight` | `bboxX`, `bboxY`, `bboxWidth`, `bboxHeight` | Same |
+| `classificationProbability` | `classificationProbability` | Only if calibrated; never from `classificationScore` |
+| `classificationScore`, `classificationScoreType`, `taxonLabel`, `verbatimIdentification` | *(none)* | `observationTags` or drop |
+| `reviewOfIdentificationID`, `reviewOutcome` | *(none)* | Drop: only the final answer is exported |
+| `identificationComments` | `observationComments` | Same |
+
 ## Not yet covered
 
 `media` and `observations` mapping in full; a Camtrap DP **import** into REWI (a
 deployment-only location becomes a REWI `sampling_locations` row, with a station de-duplicated by
-Camtrap `locationID`); camera-trap data as its own REWI profile.
+Camtrap `locationID`), as an importer. Camera-trap data now has its own REWI profile (above).

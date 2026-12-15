@@ -108,3 +108,8 @@
   with an example.
 - **Rules:** an optional `explanation:` gives a rule in plain language for data-entry teams
   (shown on the workbook's Rules sheet); a rule has exactly one severity.
+- **For REWI Camera Trap:** vocabularies `capture-methods`, `camera-feature-types`
+  (Camtrap DP's feature types plus `fenceGap`), `observation-levels`, `camera-label-types`,
+  `camera-software`, `camera-score-types`; `behaviors` gains `vigilant` and
+  `crossingFence`; unit suffix `_deg` (degrees of angle). `review-outcomes` and
+  `classification-methods` definitions cover camera images as well as sound.

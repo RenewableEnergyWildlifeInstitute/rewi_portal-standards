@@ -1,0 +1,5 @@
+error: "constraint-error"
+resource: "identifications"
+field: "bboxWidth"
+note: "exclusiveMinimum"
+rule: "R14"

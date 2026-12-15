@@ -1,0 +1,9 @@
+value,label,definition,status,addedInVersion,replacedBy,uri
+megaDetector,MegaDetector,"Detects animals, people and vehicles, without species.",active,1.0.0,,
+speciesNet,SpeciesNet,"Species classifier (Google), usually after MegaDetector.",active,1.0.0,,
+wildlifeInsights,Wildlife Insights,The Wildlife Insights platform and its classifier.,active,1.0.0,,
+timelapse,Timelapse,"Timelapse image analyser, mostly for manual tagging.",active,1.0.0,,
+agouti,Agouti,The Agouti platform.,active,1.0.0,,
+trapper,TRAPPER,The TRAPPER platform.,active,1.0.0,,
+zamba,Zamba,Video classifier (Zamba Cloud).,active,1.0.0,,
+other,Other,Any other program; name it in runComments.,active,1.0.0,,
