@@ -115,7 +115,8 @@
   applies_to:
   - identifications
   description: A confirmed row has the same label (labelType, scientificName, taxonLabel) as the row it
-    reviews; a changed row a different one; a rejected row has labelType noise or noID.
+    reviews; a changed row a different one (a taxon or group for a noise or noID row is changed, user
+    decision 2026-12-15); a rejected row has labelType noise or noID and reviews a taxon or group row.
   message: 'identifications.csv, row {row}: reviewOutcome {reviewOutcome} does not fit the label of row
     {reviewOfIdentificationID}.'
   source: docs/design/rewi-passive-acoustic.md, section 5

@@ -223,7 +223,7 @@ at least one, even when the answer is noise.
 | `pulseCount`, `matchingPulseCount` | integer | Kaleidoscope `PULSES`, `MATCHING`; SonoBat `#Accp`, `#Maj` |
 | `alternateLabels` | string, `rewi:separator ";"` | Kaleidoscope `ALTERNATE 1/2`, SonoBat `~Spp` |
 | `reviewOfIdentificationID` | FK `identifications` | on a review row: the automated row it judged; blank for `added` |
-| `reviewOutcome` | enum, **new vocabulary** `review-outcomes` | on review rows only: `confirmed` (same label), `changed` (a different taxon or group), `rejected` (not an animal call of that kind: noise or no ID), `added` (a call the software missed) |
+| `reviewOutcome` | enum, **new vocabulary** `review-outcomes` | on review rows only: `confirmed` (same label), `changed` (a different taxon or group, including a taxon for a row the software called noise or no ID), `rejected` (a taxon or group row the reviewer called noise or no ID), `added` (a call the software missed) |
 | `isVoucher` | boolean | file kept as the voucher for the taxon, detector and night (NABat) |
 | `identificationComments` | string | |
 
@@ -322,7 +322,7 @@ which is the evidence a later calibration (`calibratedProbability`) needs.
 | AC06 | `scientificName` is required when `labelType` is `taxon`, blank for `noID` and `noise` |
 | AC07 | `reviewOutcome` is required on rows of a manual run with `reviewsRunID`, blank otherwise; `reviewScope` is required with `reviewsRunID` |
 | AC08 | `reviewOfIdentificationID` is required for `confirmed`, `changed` and `rejected`, blank for `added`, and points to a row of the reviewed run for the same recording |
-| AC09 | A `confirmed` row has the same label as the row it reviews; a `changed` row a different one; a `rejected` row has label type `noise` or `noID` |
+| AC09 | A `confirmed` row has the same label as the row it reviews; a `changed` row a different one (noise or no ID → taxon is `changed`); a `rejected` row has label type `noise` or `noID` and reviews a taxon or group row |
 | AC10 | Every recording with automated rows has rows from exactly one `isPrimary` automated run |
 | AC11 | `classificationProbability` only with `classificationScoreType = calibratedProbability`, and the run's `settings` names the calibration |
 | AC12 | `analystID` is required for `manual` runs |

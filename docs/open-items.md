@@ -24,7 +24,6 @@ Other differences from the build plan are listed in
 | later profiles | Camera-trap (see the [Camtrap DP crosswalk](crosswalks/camtrap-dp.md)), movement and fatality profiles. | |
 | nabat-vocabularies | `clutter-types` and `water-types` (Passive Acoustic) have headers only: fill them from the NABat appendix. | `core/vocabularies/` |
 | acoustic-taxon-codes | The code lookup of design 4.9 (bat 6- and 4-letter codes, couplets, frequency groups, bird alpha codes to `scientificName`). | `core/vocabularies/` |
-| acoustic-importers | Kaleidoscope, then BirdNET, then SonoBat importers under `scripts/importers/` (design section 7); a BirdNET example package. | |
 | acoustic-docs | Passive Acoustic user guide and data-entry workbook guide, like REWI Observational's. | `profiles/rewi-passive-acoustic/docs/` |
 | acoustic-final-answer | Compute the final answer per recording (rule AC14) in `scripts/checks.py` and report it, as design 4.10 says. | `scripts/checks.py` |
 | camtrap-export | A Camtrap DP exporter per the [crosswalk](crosswalks/camtrap-dp.md); media and observations mapping. | |
@@ -33,4 +32,4 @@ Other differences from the build plan are listed in
 | infrastructure-rules | D34–D39 (reference sites, transmission lines, turbines, solar arrays, curtailment) are documentation until the rules engine. | `core/rules/core-rules.yaml` |
 | portal-rename | The portal vendors `rewi-solar-observational` as `rewi_solar_observational_1_0_0`; after the rename to `rewi-observational`, its vendoring paths, package-type key, warehouse mapping and seed need updating. | `rewi-data-portal` |
 | curtailment-conditions | Curtailment regimes record dates, daily times, cut-in speed and feathering. Other conditions (e.g. only above a temperature, only in some months of a multi-year regime) are free text in `regimeComments` for now. | `core/table-schemas/curtailment_regimes-table-schema.json` |
-| acoustic-importers-outline | Outlines for the Kaleidoscope, BirdNET and SonoBat importers are in `docs/design/importers/` (drafts; formats to be confirmed with sample files). | `docs/design/importers/` |
+| acoustic-importers | On hold until the REWI Passive Acoustic profile is settled. Draft outlines for Kaleidoscope, BirdNET and SonoBat are in `docs/design/importers/`, with the 2026-12-15 decisions; real sample files are needed before building. | `docs/design/importers/` |

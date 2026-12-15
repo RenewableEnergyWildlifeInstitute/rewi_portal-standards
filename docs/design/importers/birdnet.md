@@ -14,6 +14,13 @@ changed the output formats, the default model (BirdNET 3.0, 11,725 classes, scor
 not comparable with 2.4), and the parameters file name [3]. The design doc's
 `birdnet.analyze-params.csv` is the v3 name; v2.x wrote `BirdNET_analysis_params.csv`.
 
+> **On hold (2026-12-15).** Importer development is paused until the REWI Passive Acoustic
+> profile is settled; formats are to be confirmed with real sample files later. Decided
+> 2026-12-15: (1) a BirdNET file analysed with no detections gets one whole-file `noise`
+> row; (2) a reviewer's taxon for a row the software labelled noise or no ID is
+> `changed`, not `added`; (3) calibrated BirdNET scores are written as a separate run, so
+> the raw `birdnetConfidence` is kept.
+
 ## 1. Inputs
 
 ### Result types (`--rtype`, several allowed)

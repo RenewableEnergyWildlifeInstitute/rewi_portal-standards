@@ -24,6 +24,13 @@ Anything marked **unverified** has not been seen in a vendor document or a real 
 3. idsummary.csv gives per-night p-values only if the batch wrote **nightly subfolders**. Its
    rows are folders, not nights [UG23, D431].
 
+> **On hold (2026-12-15).** Importer development is paused until the REWI Passive Acoustic
+> profile is settled; formats are to be confirmed with real sample files later. Decided
+> 2026-12-15: (1) a BirdNET file analysed with no detections gets one whole-file `noise`
+> row; (2) a reviewer's taxon for a row the software labelled noise or no ID is
+> `changed`, not `added`; (3) calibrated BirdNET scores are written as a separate run, so
+> the raw `birdnetConfidence` is kept.
+
 ## 1. Inputs
 
 | File | Written by | Required? | Use |
@@ -174,7 +181,7 @@ is free text [UG23]), each label is looked up, and the labels are compared with 
 | taxon/group X | `Noise` or `NoID` | `rejected` with that label type, reviews A |
 | `Noise` / `NoID` | same | `confirmed`, reviews A |
 | `NoID` | taxon Y | `changed`, reviews A (the software found a call and could not name it) |
-| `Noise` | taxon Y | `added` (a call the software missed); `reviewOfIdentificationID` blank, as AC08 requires |
+| `Noise` | taxon Y | `changed`, reviews A (decided 2026-12-15: the software called it noise and the reviewer named a species) |
 | anything | label that is not in the lookup or the sidecar map | error; nothing is written |
 
 "Same label" means the same `labelType`, `scientificName` and `taxonLabel` (AC09), so a manual `EPFU` against an
