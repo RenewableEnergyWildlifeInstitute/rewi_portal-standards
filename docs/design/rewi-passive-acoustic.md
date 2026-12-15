@@ -188,7 +188,7 @@ One row per software run, manual identification pass or manual review pass, so
 | `reviewsRunID` | FK `classification_runs` | for a manual run that checked an automated run's labels; blank for automated runs and for manual identification from scratch |
 | `reviewScope` | enum, **new vocabulary** `review-scopes` | which files the review covered: `allFiles`, `vouchersPerTaxonNight`, `randomSample`, `flaggedFiles` (e.g. by MLE or where two programs disagreed), `other`; required with `reviewsRunID` |
 | `isPrimary` | boolean | the automated run whose labels count where nothing was reviewed (one per recording; see 4.10) |
-| `software` | enum, **new vocabulary** `acoustic-software` | `kaleidoscopePro`, `sonobat`, `birdnetAnalyzer`, `arbimon`, `raven`, `other`; for a manual run, the program used to listen or view |
+| `software` | enum, **new vocabulary** `acoustic-software` (since 2026-12-15 `classification-software`, shared with camera software, and the table is in core) | `kaleidoscopePro`, `sonobat`, `birdnetAnalyzer`, `arbimon`, `raven`, `other`; for a manual run, the program used to listen or view |
 | `softwareVersion` | string | GUANO `WA|Kaleidoscope|Version` |
 | `classifierName`, `classifierVersion` | string | e.g. `Bats of North America`, `5.4.0`; BirdNET model `2.4` |
 | `sensitivity` | string | Kaleidoscope `liberal` / `balanced` / `conservative`; BirdNET `1.0` |
@@ -325,7 +325,7 @@ which is the evidence a later calibration (`calibratedProbability`) needs.
 | AC09 | A `confirmed` row has the same label as the row it reviews; a `changed` row a different one (noise or no ID → taxon is `changed`); a `rejected` row has label type `noise` or `noID` and reviews a taxon or group row |
 | AC10 | Every recording with automated rows has rows from exactly one `isPrimary` automated run |
 | AC11 | `classificationProbability` only with `classificationScoreType = calibratedProbability`, and the run's `settings` names the calibration |
-| AC12 | `analystID` is required for `manual` runs |
+| AC12 | `analystID` is required for `manual` runs (now core rule D43) |
 | AC13 | `intervalEnd_s` > `intervalStart_s`, both ≤ the recording's `duration_s` |
 
 ## 6. Conventions this adds to the repository

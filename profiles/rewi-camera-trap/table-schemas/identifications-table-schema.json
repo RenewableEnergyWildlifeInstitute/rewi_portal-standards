@@ -1,7 +1,7 @@
 {
   "$schema": "https://datapackage.org/profiles/2.0/tableschema.json",
   "title": "Identifications",
-  "description": "Labels a run gave to one media file or to one event. Rows are never edited after the run that wrote them; the final answer per file or event is derived (rule CT15). Camtrap DP observations, with REWI names.",
+  "description": "Labels a run gave to one media file or to one event. Rows are never edited after the run that wrote them; the final answer per file or event is derived (rule CT14). Camtrap DP observations, with REWI names.",
   "fields": [
     {
       "name": "identificationID",
@@ -176,7 +176,7 @@
     {
       "name": "bboxX",
       "type": "number",
-      "description": "Left edge of the bounding box, as a proportion of the image width from the left (0 to 1). Fill in all four bbox columns or none (rule CT16).",
+      "description": "Left edge of the bounding box, as a proportion of the image width from the left (0 to 1). Fill in all four bbox columns or none (rule CT15).",
       "rewi:unit": "proportion 0–1",
       "constraints": {
         "minimum": 0,

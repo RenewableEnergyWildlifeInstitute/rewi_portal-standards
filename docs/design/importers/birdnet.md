@@ -178,7 +178,7 @@ row:
 `classificationMethod` `manual`, `reviewsRunID` = the BirdNET run, `reviewScope`
 (user-given; BirdNET's own review workflow samples per species, so usually
 `randomSample` or `other`), `software` `raven` or `birdnetAnalyzer`, `analystID`
-(required, AC12), `isPrimary` false. Two sources:
+(required, D43), `isPrimary` false. Two sources:
 
 - **Raven Pro.** The reviewer opens the selection table, adds a column (name chosen by
   the lab, e.g. `Verified`, `Correct`, `Manual ID`) and may draw new selections.
@@ -344,7 +344,7 @@ Invalid inputs, each with a precise message and no package written:
 - a recording start outside its deployment (AC05);
 - `intervalEnd_s` past `duration_s` by more than 0.01 s;
 - a species not in the taxon map when strict; a custom-classifier label without a map;
-- two primary runs for the same recordings; a review without `--analyst` (AC12);
+- two primary runs for the same recordings; a review without `--analyst` (D43);
 - a Raven review row that matches no automated row and has no interval;
 - a Perch run.
 

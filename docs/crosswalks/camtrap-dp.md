@@ -69,7 +69,7 @@ with no Camtrap DP target. For Passive Acoustic export:
 REWI Camera Trap (`profiles/rewi-camera-trap/`) is built on Camtrap DP 1.0.2 but uses REWI names (unit suffixes,
 codes for people) and the REWI core tables, so that the warehouse has one naming scheme across methods
 (decision 2026-12-15). This is the record of where every field went. An **export** writes Camtrap DP from a
-REWI Camera Trap package, keeping only the final answer of each file or event (rule CT15). An **import** runs
+REWI Camera Trap package, keeping only the final answer of each file or event (rule CT14). An **import** runs
 the other way: one sampling location per distinct `locationID` (or coordinate pair), the site from the user,
 every Camtrap DP observation as a row of one run per `classifiedBy` and `classificationMethod`.
 
@@ -117,7 +117,7 @@ every Camtrap DP observation as a row of one run per `classifiedBy` and `classif
 
 | REWI Camera Trap | Camtrap DP 1.0.2 | Export |
 | --- | --- | --- |
-| `classificationRunID … runComments` | *(none)* | Runs are REWI's: only the final answer (rule CT15) is exported |
+| `classificationRunID … runComments` | *(none)* | Runs are REWI's: only the final answer (rule CT14) is exported |
 | `classificationMethod` | `classificationMethod` | `automated` → `machine`, `manual` → `human` |
 | `software`, `classifierName`, `classifierVersion`, `analystID` | `classifiedBy` | `<classifierName> <classifierVersion>` for automated runs, `analystID` for manual ones |
 | `runDate` | `classificationTimestamp` | The date at 00:00 with the package's UTC offset |

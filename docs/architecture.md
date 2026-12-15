@@ -18,6 +18,8 @@ adding a profile means adding a directory; no script names a profile.
     - sampling locations: `sampling_locations`, `sampling_location_groups`, `sampling_location_habitats`,
       `sampling_location_facilities`, `sampling_location_solar_arrays`, `sampling_location_turbines`,
       `sampling_location_powerlines`, `sampling_location_management`.
+    - classification: `classification_runs` (software runs and manual reviews), for the
+      profiles that label files (Passive Acoustic, Camera Trap).
   - Every vocabulary, `unit-suffixes.csv`, and the rules for those tables and for the
     package.
 - **REWI Observational** (`profiles/rewi-observational/`): field observation surveys at
@@ -29,15 +31,15 @@ adding a profile means adding a directory; no script names a profile.
 - **REWI Passive Acoustic** (`profiles/rewi-passive-acoustic/`): autonomous acoustic
   detectors at fixed stations.
   - A protocol definition and the profile's own tables: `deployments`,
-    `deployment_covariates`, `recordings`, `classification_runs`, `identifications`,
+    `deployment_covariates`, `recordings`, `identifications`,
     `presence`.
   - Its rules. Design and rationale: [design](design/rewi-passive-acoustic.md).
 - **REWI Camera Trap** (`profiles/rewi-camera-trap/`): camera traps at fixed sampling
   locations, based on Camtrap DP 1.0.2 with REWI names.
   - A protocol definition (requires `baitType`) and the profile's own tables:
-    `deployments`, `media`, `classification_runs`, `identifications`. Classification runs
+    `deployments`, `media`, `identifications`, with the core `classification_runs`. Runs
     and reviews work as in REWI Passive Acoustic; identifications are media- or event-level.
-  - Its rules (CT01–CT17). Design: [design](design/rewi-camera-trap.md); field-by-field
+  - Its rules (CT01–CT16). Design: [design](design/rewi-camera-trap.md); field-by-field
     record: [Camtrap DP crosswalk](crosswalks/camtrap-dp.md#rewi-camera-trap-fields).
 
 A profile is `allOf` three schemas: the Data Package v2 profile, the core profile, and the

@@ -282,7 +282,7 @@ Every output is then checked with `frictionless validate` and `scripts/checks.py
 Cases where the importer must refuse, each with its own test: no sidecar; a FOLDER matching no deployment or two;
 no time zone; a `Z` GUANO timestamp written as `Z`, which must never appear in output; a non-existent or ambiguous DST time; a
 recording outside its deployment (AC05); a missing `deploymentEndReason` (AC02); an unknown code in AUTO ID or MANUAL ID;
-REVIEW USERID not mapped and no default (AC12); no `reviewScope` with a review (AC07); two primary runs (`--append`, AC10);
+REVIEW USERID not mapped and no default (D43); no `reviewScope` with a review (AC07); two primary runs (`--append`, AC10);
 the same file in two folders; CHANNEL 2; an idsummary night outside the deployment; a p-value outside 0–1; INPATHMD5
 offered as `fileHash` (it must stay blank). Warnings, also tested: bulk-copied Manual IDs; DATE-12 mismatch; GUANO
 serials differing within a deployment; a night gap.

@@ -842,11 +842,23 @@ def _vocab_sheet(ws, profile):
     _sheet_tail(ws, [26, 26, 30, 60, 11, 14, 34], len(rows))
 
 
+#: Names of the core tables. A core rule that names only core tables, none of which
+#: a profile uses (e.g. classification_runs in REWI Observational), is left off
+#: that profile's Rules sheet.
+CORE_TABLES = {f[:-len('-table-schema.json')]
+               for f in os.listdir(os.path.join(paths.CORE, 'table-schemas'))
+               if f.endswith('-table-schema.json')}
+
+
 def _rules_sheet(ws, profile):
     rows = [['Rule', 'Title', 'Applies to', 'Severity', 'What it means',
              'Checked by software today?']]
+    have = {t.name for t in profile.tables}
     for rule in profile.rules:
         applies = rule.get('applies_to') or []
+        if (isinstance(applies, list) and applies and all(a in CORE_TABLES for a in applies)
+                and not have.intersection(applies)):
+            continue  # a core rule for core tables this profile does not use
         applies = ', '.join(applies) if isinstance(applies, list) else str(applies)
         rows.append([rule['id'], rule.get('title', ''), applies, rule.get('severity', ''),
                      help_text(rule.get('explanation') or rule.get('description', '')),

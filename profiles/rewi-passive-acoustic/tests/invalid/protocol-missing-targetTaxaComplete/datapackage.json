@@ -132,7 +132,7 @@
     {
       "name": "classification_runs",
       "path": "classification_runs.csv",
-      "schema": "https://standards.rewi.org/profiles/rewi-passive-acoustic/1.0.0/table-schemas/classification_runs-table-schema.json"
+      "schema": "https://standards.rewi.org/core/1.0.0/table-schemas/classification_runs-table-schema.json"
     },
     {
       "name": "identifications",

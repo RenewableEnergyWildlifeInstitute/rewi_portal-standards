@@ -5,7 +5,7 @@ of 2026-12-15 in [section 8](#8-decisions). Where the build differs from section
 which were written before the decisions: REWI names throughout (the field-by-field record
 is in the [crosswalk](../crosswalks/camtrap-dp.md#rewi-camera-trap-fields)); Camtrap DP
 observations became `identifications` made by `classification_runs`, with reviews, as in
-REWI Passive Acoustic; the rules are CT01–CT17 in `rules/camera-rules.yaml`.
+REWI Passive Acoustic; the rules are CT01–CT16 in `rules/camera-rules.yaml`.
 
 ## 1. Purpose and scope
 
@@ -142,7 +142,7 @@ Decided 2026-12-15:
 3. **Classification: runs and reviews** as in REWI Passive Acoustic, to keep the nuance of
    MegaDetector and SpeciesNet runs and of manual reviews: `classification_runs` plus
    `identifications` with `reviewOfIdentificationID` and `reviewOutcome`; the final
-   answer is derived (CT15).
+   answer is derived (CT14).
 4. **Profile id: `rewi-camera-trap`**, "REWI Camera Trap"; portal type
    `rewi_camera_trap_1_0_0`.
 5. **Warehouse: extend the `camtrap` schema** with sampling location, site and facility

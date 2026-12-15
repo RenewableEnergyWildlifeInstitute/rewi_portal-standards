@@ -35,5 +35,5 @@ resources:
   - {name: sampling_location_management,   path: sampling_location_management.csv,   schema_from: core,    required: false}
   - {name: deployments,                    path: deployments.csv,                    schema_from: profile, required: true}
   - {name: media,                          path: media.csv,                          schema_from: profile, required: true}
-  - {name: classification_runs,            path: classification_runs.csv,            schema_from: profile, required: true}
+  - {name: classification_runs,            path: classification_runs.csv,            schema_from: core,    required: true}
   - {name: identifications,                path: identifications.csv,                schema_from: profile, required: true}   # header only when nothing was labelled

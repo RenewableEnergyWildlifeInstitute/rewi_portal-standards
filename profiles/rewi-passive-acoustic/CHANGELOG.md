@@ -20,3 +20,6 @@
   are quoted; each column note names its vocabulary; columns with a defined vocabulary
   have italic headers (legend and an explanation on the Start sheet); help text cites no
   rule IDs; the Rules sheet shows each rule's plain-language explanation.
+- `classification_runs` now comes from core (same columns; `software` uses
+  `classification-software`). AC07 narrowed to `reviewOutcome`; AC10 to one primary run
+  per recording; AC12 removed (now core D43).

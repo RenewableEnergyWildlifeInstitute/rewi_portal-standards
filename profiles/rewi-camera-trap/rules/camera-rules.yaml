@@ -1,6 +1,7 @@
 # REWI Camera Trap rules. Conditions the profile's shapes cannot express; the
 # rules engine runs them (see core/rules/core-rules.yaml for the keys).
-# CT09-CT15 follow the Passive Acoustic review rules (AC07-AC14).
+# CT09-CT14 follow the Passive Acoustic review rules (AC07-AC14); the rules on
+# classification_runs alone are core rules D42-D44.
 - id: CT01
   title: Deployment times are in order
   layer: row
@@ -90,15 +91,15 @@
   check: rewi-taxa-and-counts-only-on-animal-labels
   status: active
 - id: CT09
-  title: Camera review fields go together
+  title: Camera review outcomes only on review runs
   layer: dataset
   severity: error
   applies_to: [identifications, classification_runs]
-  description: reviewOutcome is filled in exactly on rows of a manual run with a reviewsRunID; reviewScope is filled in exactly when reviewsRunID is.
+  description: reviewOutcome is filled in exactly on rows of a run with a reviewsRunID. (reviewScope and reviewsRunID themselves are core rule D42.)
   message: 'identifications.csv, row {row}: reviewOutcome belongs on rows of a review run only.'
   source: profiles/rewi-passive-acoustic/rules/acoustic-rules.yaml, AC07
-  explanation: 'reviewOutcome is filled in only on rows of a manual review run (one with a reviewsRunID), and reviewScope is filled in exactly when reviewsRunID is.'
-  check: rewi-camera-review-fields-go-together
+  explanation: 'reviewOutcome is filled in on every row of a review run (one with a reviewsRunID), and on no other row.'
+  check: rewi-camera-review-outcomes-only-on-review-runs
   status: active
 - id: CT10
   title: A camera review points at the row it judged
@@ -127,10 +128,10 @@
   layer: dataset
   severity: error
   applies_to: [identifications, classification_runs]
-  description: Every media file with rows from automated runs has rows from exactly one run with isPrimary true; manual runs have isPrimary false.
+  description: 'Every media file with rows from automated runs has rows from exactly one run with isPrimary true. (That manual runs are never primary is core rule D44.)'
   message: 'identifications.csv: file {mediaID} has labels from {count} primary runs; it needs exactly one.'
   source: profiles/rewi-passive-acoustic/rules/acoustic-rules.yaml, AC10
-  explanation: 'Every file labelled by software has exactly one primary automated run (isPrimary "true"), whose labels count where nobody reviewed. Manual runs are never primary.'
+  explanation: 'Every file labelled by software has exactly one primary automated run (isPrimary "true"), whose labels count where nobody reviewed.'
   check: rewi-one-primary-automated-run-per-file
   status: active
 - id: CT13
@@ -145,17 +146,6 @@
   check: rewi-camera-probabilities-only-after-calibration
   status: active
 - id: CT14
-  title: Manual camera runs name the analyst
-  layer: row
-  severity: error
-  applies_to: [classification_runs]
-  description: analystID is required when classificationMethod is manual.
-  message: 'classification_runs.csv, row {row}: a manual run needs analystID.'
-  source: profiles/rewi-passive-acoustic/rules/acoustic-rules.yaml, AC12
-  explanation: 'A manual run must name the analyst (analystID).'
-  check: rewi-manual-camera-runs-name-the-analyst
-  status: active
-- id: CT15
   title: The final camera answer is derived
   layer: dataset
   severity: behavior
@@ -166,7 +156,7 @@
   explanation: 'Nothing to enter: the final answer for each file or event is worked out from the latest manual review, or else the primary automated run. Do not mark a "final" row yourself.'
   check: rewi-the-final-camera-answer-is-derived
   status: active
-- id: CT16
+- id: CT15
   title: Bounding boxes fit the frame
   layer: row
   severity: error
@@ -177,7 +167,7 @@
   explanation: 'Fill in all four bounding-box columns or none; the box must fit inside the image (left edge plus width, and top edge plus height, at most 1).'
   check: rewi-bounding-boxes-fit-the-frame
   status: active
-- id: CT17
+- id: CT16
   title: Event counts do not overlap
   layer: dataset
   severity: warning

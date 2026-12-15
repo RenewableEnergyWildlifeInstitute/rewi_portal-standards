@@ -113,3 +113,9 @@
   `camera-software`, `camera-score-types`; `behaviors` gains `vigilant` and
   `crossingFence`; unit suffix `_deg` (degrees of angle). `review-outcomes` and
   `classification-methods` definitions cover camera images as well as sound.
+- **`classification_runs` moved to core** (2026-12-15) from REWI Passive Acoustic and
+  REWI Camera Trap, which had the same table. Help text covers sound and images; it keeps
+  `sensitivity`. Vocabularies `acoustic-software` and `camera-software` are merged into
+  `classification-software`. New core rules D42 (review runs are manual and give
+  `reviewScope`), D43 (manual runs name the analyst, was AC12) and D44 (manual runs are
+  never primary, was part of AC10).
