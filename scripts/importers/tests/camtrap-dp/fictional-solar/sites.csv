@@ -1,0 +1,4 @@
+deploymentID,siteID,siteType,stateCode,countyFIPS,ecoregionL2,timeZone,eiaPlantCode,facilityElement,guessed
+D1,SITE-S,solarFacility,CA,06071,10.2,America/Los_Angeles,999999,fence,siteType
+D3,SITE-S,solarFacility,CA,06071,10.2,America/Los_Angeles,999999,fence,siteType
+D2,SITE-R,restoredHabitat,CA,06071,10.2,America/Los_Angeles,,,siteType

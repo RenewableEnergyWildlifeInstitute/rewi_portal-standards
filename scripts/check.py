@@ -33,6 +33,9 @@
     target, every active rule has a unique check name (and every check in
     checks.py is named by a rule), and an invalid test's ``rule`` is an active
     rule of its profile.
+12. Importers: each case of scripts/importers/tests/camtrap-dp converts to a
+    package that passes step 6, with the counts and report entries of its
+    expected.yaml.
 Also: the canonical profile (resolved from this repository) and the bundled
 profile (no REWI URL resolvable) report the same issues for every package.
 
@@ -694,6 +697,61 @@ def check_rules():
                     rel(directory), rid, comp.id))
 
 
+# -- 12 -----------------------------------------------------------------------
+
+IMPORTER_TESTS = os.path.join(paths.ROOT, 'scripts', 'importers', 'tests')
+
+
+def check_importers():
+    """Each case in scripts/importers/tests/camtrap-dp/ is converted with its
+    sites.csv; the result passes the REWI Camera Trap profile and frictionless,
+    and its row counts and report entries are those in expected.yaml. Sources
+    follow the step 8 privacy rule."""
+    import tempfile
+    sys.path.insert(0, os.path.join(paths.ROOT, 'scripts'))
+    from importers import camtrap_dp
+    comp = next(c for c in paths.profiles() if c.id == 'rewi-camera-trap')
+    cases = sorted(glob.glob(os.path.join(IMPORTER_TESTS, 'camtrap-dp', '*', 'expected.yaml')))
+    if not cases:
+        fail('no importer tests in {}'.format(rel(IMPORTER_TESTS)))
+    for expected_path in cases:
+        case = os.path.dirname(expected_path)
+        with open(expected_path, encoding='utf-8') as fh:
+            expected = yaml.safe_load(fh)
+        for root, _dirs, names in os.walk(os.path.join(case, 'source')):
+            for name in names:
+                with open(os.path.join(root, name), encoding='utf-8') as fh:
+                    for domain in EMAIL.findall(fh.read()):
+                        if domain != 'example.org':
+                            fail('{}: email at {}'.format(rel(os.path.join(root, name)), domain))
+        with tempfile.TemporaryDirectory() as out:
+            try:
+                report = camtrap_dp.convert(os.path.join(case, 'source'), out,
+                                            camtrap_dp.read_csv(os.path.join(case, 'sites.csv')))
+            except camtrap_dp.ConversionError as err:
+                fail('{}: {}'.format(rel(case), err))
+                continue
+            doc = paths.load_json(os.path.join(out, 'datapackage.json'))
+            for path, validator, message in sorted(profile_errors(doc, comp.profile_path,
+                                                                  paths.offline_registry())):
+                fail('{}: output: profile: {} ({})'.format(rel(case), message[:200],
+                                                         path or 'package'))
+            for kind, resource, field, note, message in frictionless_errors(out):
+                fail('{}: output: {} {}'.format(rel(case), kind, message[:200]))
+        if report['target']['counts'] != expected.get('counts', {}):
+            fail('{}: counts {} != expected {}'.format(rel(case), report['target']['counts'],
+                                                      expected.get('counts')))
+        for kind in ('guessed', 'derived', 'changed'):
+            have = {(e['table'], e['field'], str(e['row'])) for e in report[kind]}
+            for entry in expected.get(kind, []):
+                if tuple(str(x) for x in entry) not in have:
+                    fail('{}: report has no {} entry {}'.format(rel(case), kind, entry))
+        have = {(e['table'], e['field']) for e in report['dropped']}
+        for entry in expected.get('dropped', []):
+            if tuple(entry) not in have:
+                fail('{}: report has no dropped entry {}'.format(rel(case), entry))
+
+
 def main():
     socket.socket.connect = _refuse_network
     steps = [('1 parse and meta-validate', check_parse_and_meta),
@@ -705,7 +763,8 @@ def main():
              ('8 privacy', check_privacy),
              ('9 released files', check_released),
              ('10 workbook round trip', check_workbooks),
-             ('11 rules files', check_rules)]
+             ('11 rules files', check_rules),
+             ('12 importers', check_importers)]
     for title, step in steps:
         before = len(FAILURES)
         step()

@@ -145,6 +145,54 @@ every Camtrap DP observation as a row of one run per `classifiedBy` and `classif
 | `reviewOfIdentificationID`, `reviewOutcome` | *(none)* | Drop: only the final answer is exported |
 | `identificationComments` | `observationComments` | Same |
 
+## Importing Camtrap DP
+
+`scripts/importers/camtrap_dp.py` converts a Camtrap DP 1.0.2 package into a REWI Camera
+Trap 1.0.0 package, following the tables above in reverse. It uses only the Python
+standard library, so the portal can vendor it as it vendors `scripts/checks.py`.
+
+```bash
+python scripts/importers/camtrap_dp.py SOURCE_DIR OUT_DIR --sites sites.csv
+python scripts/importers/camtrap_dp.py SOURCE_DIR OUT_DIR \
+    --site-id SITE-1 --site-type solarFacility --state CA --ecoregion 10.2 \
+    --time-zone America/Los_Angeles
+```
+
+Camtrap DP has no sites, so the caller gives them: a CSV (or, from Python, a list of
+dicts) with one row per `deploymentID` or per Camtrap `locationID`. Each row has `siteID`,
+`siteType`, `stateCode` and `ecoregionL2`, and optionally `countyFIPS`, `latitude`,
+`longitude`, `timeZone`, `eiaPlantCode`, `facilityElement` and `guessed` (the columns the
+caller guessed, `;`-separated, passed on to the report). With a `timeZone`, UTC times
+become local times with their offset (rule R02).
+
+The converter also writes a report, by default `OUT_DIR/conversion-report.json`, listing:
+
+- **guessed**: values owners should confirm. Examples: `deploymentEndReason` "unknown"; the
+  `software` of each run, from `classifiedBy`; a machine `classificationProbability` read
+  as a raw score (`classificationScoreType`); `taxa.incidental`;
+  `protocol.targetTaxaComplete`; `targetTaxonomic`; `facilityElement` on infrastructure
+  sites; `facilityPhase`. The caller's own guesses are listed here too.
+- **derived**: values computed from the data. Examples: one sampling location per
+  `locationID` (or coordinate pair); the deployment's `captureMethod` from its media;
+  `media.eventID` from event-level observations; the primary run (the automated run that
+  labelled the most media).
+- **changed**: values rewritten. Examples: people's names in `setupBy` and `classifiedBy`
+  become codes (`PERSON-01`, `ANALYST-01`); identifiers lose characters REWI does not allow;
+  times move to the site's time zone.
+- **dropped**: what REWI has no place for, counted per field. Most of it is kept in the
+  comments columns (`habitat`, `locationName`, behaviours outside the vocabulary).
+- **warnings**.
+
+Classification runs are synthesised from `classificationMethod` and `classifiedBy`: one run
+per distinct pair. Camtrap DP does not say which human labels review which machine labels,
+so manual runs are identification from scratch (no `reviewsRunID`). The final answer is
+then the latest manual run where it has labels, otherwise the primary automated run
+(rule CT14).
+
+`scripts/check.py` step 12 converts each case in `scripts/importers/tests/camtrap-dp/`
+(fictional data). It checks the result against the profile and frictionless, and checks
+the report against the case's `expected.yaml`.
+
 ## Not yet covered
 
 `media` and `observations` mapping in full; a Camtrap DP **import** into REWI (a

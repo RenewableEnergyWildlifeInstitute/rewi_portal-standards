@@ -1,0 +1,39 @@
+# Converted by scripts/importers/camtrap_dp.py with sites.csv; checked by
+# scripts/check.py step 12. The output must pass the REWI Camera Trap profile
+# and frictionless; these counts and report entries must be found.
+counts:
+  sites: 2
+  site_facilities: 1
+  taxa: 2
+  sampling_locations: 2
+  deployments: 3
+  media: 5
+  classification_runs: 2
+  identifications: 8
+guessed:          # [table, field, row]
+  - [sites, siteType, SITE-S]
+  - [deployments, deploymentEndReason, D1]
+  - [classification_runs, software, RUN-01]
+  - [identifications, classificationScoreType, RUN-01]
+  - [taxa, incidental, "*"]
+  - [site_facilities, facilityPhase, SITE-S]
+  - [package, protocol.targetTaxaComplete, "*"]
+  - [package, targetTaxonomic, "*"]
+  - [package, contributors.roles, Example Funder]
+derived:
+  - [deployments, deploymentEndReason, D2]
+  - [sampling_locations, samplingLocationID, LOC-002]
+  - [sampling_locations, facilityElement, LOC-002]
+  - [classification_runs, isPrimary, RUN-01]
+  - [media, eventID, M5]
+changed:
+  - [sampling_locations, samplingLocationID, Fence-gap-1]
+  - [deployments, setupByID, PERSON-01]
+  - [classification_runs, analystID, ANALYST-01]
+  - [media, mediaStart, M1]
+  - [package, version, "*"]
+dropped:          # [table, field]
+  - [deployments, habitat]
+  - [identifications, behavior]
+  - [identifications, count]
+  - [package, licenses]

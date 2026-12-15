@@ -115,7 +115,7 @@ Pin a full commit SHA. There are no release tags yet; when there are, pin a tag 
 | `core/` | `manifest.yaml` (version, package shape), core definitions, shared table schemas, every vocabulary (shared by all profiles), rules, generated core profile, `CHANGELOG.md` |
 | `profiles/<id>/` | one profile: `manifest.yaml` (version, package shape, tables), definitions, table schemas, rules, generated profiles, examples, tests, `docs/`, `CHANGELOG.md` |
 | `profiles/<id>/templates/` | generated Excel data-entry workbooks: a blank template and one filled example per example package |
-| `scripts/` | `build_all.py` (runs `build_enums.py`, `build_profiles.py` and `build_templates.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (components from manifests, URL mapping), `xlsx_to_package.py` (filled workbook to package) |
+| `scripts/` | `build_all.py` (runs `build_enums.py`, `build_profiles.py` and `build_templates.py`), `check.py`, `checks.py` (REWI frictionless checks), `paths.py` (components from manifests, URL mapping), `xlsx_to_package.py` (filled workbook to package), `importers/camtrap_dp.py` (Camtrap DP 1.0.2 to REWI Camera Trap; see the [crosswalk](docs/crosswalks/camtrap-dp.md#importing-camtrap-dp)) |
 | `vendor/datapackage-v2/` | offline copies of the Data Package v2 profiles |
 | `ci/standards-check.yml` | the CI workflow, not yet active (see [CI](#ci)) |
 | `docs/` | [architecture](docs/architecture.md), [versioning](docs/versioning.md), [open items](docs/open-items.md), `design/` (profile designs), `crosswalks/` (mappings to other standards) |

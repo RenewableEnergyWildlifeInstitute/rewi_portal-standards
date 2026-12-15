@@ -1,0 +1,4 @@
+deploymentID,locationID,locationName,latitude,longitude,coordinateUncertainty,deploymentStart,deploymentEnd,setupBy,cameraID,cameraModel,cameraDelay,cameraHeight,cameraDepth,cameraTilt,cameraHeading,detectionDistance,timestampIssues,baitUse,featureType,habitat,deploymentGroups,deploymentTags,deploymentComments
+D1,Fence gap 1,North fence gap,35.2012,-115.2034,10,2026-04-01T17:00:00Z,2026-04-15T17:00:00Z,Example Person,RX-0001,Reconyx-HP2X,0,0.5,,0,90,10,false,false,,desert scrub,,feature:fenceGap,
+D2,,,35.2150,-115.2210,10,2026-04-01T18:00:00Z,2026-04-12T10:12:00Z,Example Person,RX-0002,Reconyx-HP2X,0,0.5,,0,180,15,false,false,trailGame,restored desert scrub,block:B1,endReason:batteryFailure,Batteries ran out
+D3,Fence gap 1,North fence gap,35.2012,-115.2034,10,2026-04-15T17:00:00Z,2026-04-30T17:00:00Z,TECH-02,RX-0003,Browning,,0.5,,0,90,10,false,false,,desert scrub,,feature:fenceGap,
