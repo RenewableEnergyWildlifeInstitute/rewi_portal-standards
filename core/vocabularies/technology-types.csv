@@ -1,0 +1,8 @@
+value,label,definition,status,addedInVersion,replacedBy,uri,fromSiteType,source
+landBasedWind,Land-based wind,Wind facilities that are sited on land.,active,1.0.0,,,windFacility,REWI metadata dictionary v2
+offshoreWind,Offshore wind,Wind facilities that are sited in water or off the coast.,active,1.0.0,,,,REWI metadata dictionary v2
+pvSolar,PV solar,Photovoltaic solar facilities.,active,1.0.0,,,solarFacility,REWI metadata dictionary v2
+cspSolar,CSP solar,Concentrated solar power facilities.,active,1.0.0,,,,REWI metadata dictionary v2
+geothermal,Geothermal,Geothermal power plants.,active,1.0.0,,,,REWI metadata dictionary v2
+battery,Battery,"Large scale battery storage, especially those paired with other renewable energy types.",active,1.0.0,,,,REWI metadata dictionary v2
+transmission,Transmission,Transmission or powerline areas.,active,1.0.0,,,transmission,REWI metadata dictionary v2

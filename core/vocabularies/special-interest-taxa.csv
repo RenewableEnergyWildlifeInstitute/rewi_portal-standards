@@ -1,0 +1,10 @@
+value,label,definition,status,addedInVersion,replacedBy,uri,source
+migratoryTreeBats,Migratory Tree Bats,"Tree-roosting migratory bats such as the hoary bat: hoary, eastern red and silver-haired bats.",active,1.0.0,,,REWI metadata dictionary v2
+grouse,Grouse,"Grouse and ptarmigan, such as greater sage-grouse and lesser prairie-chicken.",active,1.0.0,,,REWI metadata dictionary v2
+eagles,Eagles,Bald and golden eagles and the other species of their genera.,active,1.0.0,,,REWI metadata dictionary v2
+migratoryBigGame,Migratory Big Game,"Ungulates with seasonal migrations, such as mule deer, elk and pronghorn.",active,1.0.0,,,REWI metadata dictionary v2
+mesoCarnivores,Meso-carnivores,"Mid-sized carnivores and omnivores like coyotes, bobcats, raccoons, and opossums.",active,1.0.0,,,REWI metadata dictionary v2
+pollinators,Pollinators,"Predominantly invertebrate pollinators like butterflies: butterflies and moths, bees and hover flies.",active,1.0.0,,,REWI metadata dictionary v2
+whales,Whales,"Baleen whales, sperm whales, beaked whales, narwhal and beluga.",active,1.0.0,,,REWI metadata dictionary v2
+burrowingOwl,Burrowing Owl,The burrowing owl (Athene cunicularia).,active,1.0.0,,,REWI metadata dictionary v2
+desertTortoise,Desert Tortoise,"Mojave and Sonoran desert tortoises (Gopherus agassizii, Gopherus morafkai).",active,1.0.0,,,REWI metadata dictionary v2

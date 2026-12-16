@@ -35,6 +35,7 @@ the standards into `main`.
 | Add a profile, or share a table between profiles | [architecture: manifests and reusing tables](docs/architecture.md#manifests) |
 | Map REWI data to Camtrap DP | [Camtrap DP crosswalk](docs/crosswalks/camtrap-dp.md) |
 | Decide on a version number, or pin a version | [versioning](docs/versioning.md) |
+| See how datasets are tagged (taxa groups, special interest taxa, technology, region, themes) | [dataset tags](docs/tags.md) |
 | See what is unfinished | [open items](docs/open-items.md) |
 | Read the original build plan | [`BUILD_PLAN.md`](BUILD_PLAN.md) (historical) |
 

@@ -1,0 +1,97 @@
+tag,relation,taxonRank,scientificName,comments
+animals,include,kingdom,Animalia,
+vertebrates,include,phylum,Chordata,
+birds,include,class,Aves,
+mammals,include,class,Mammalia,
+bats,include,order,Chiroptera,
+aquaticMammals,include,order,Cetacea,
+aquaticMammals,include,order,Sirenia,
+aquaticMammals,include,family,Balaenidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Balaenopteridae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Eschrichtiidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Neobalaenidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Physeteridae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Kogiidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Ziphiidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Monodontidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Delphinidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Phocoenidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Iniidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Pontoporiidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Platanistidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Lipotidae,"Cetacean families, for backbones that place whales in order Artiodactyla"
+aquaticMammals,include,family,Phocidae,"Seals, sea lions and walrus"
+aquaticMammals,include,family,Otariidae,"Seals, sea lions and walrus"
+aquaticMammals,include,family,Odobenidae,"Seals, sea lions and walrus"
+aquaticMammals,include,species,Enhydra lutris,
+aquaticMammals,include,species,Ursus maritimus,
+terrestrialMammals,include,class,Mammalia,
+terrestrialMammals,exclude,order,Chiroptera,
+terrestrialMammals,exclude,tag,aquaticMammals,Every taxon of the aquaticMammals tag
+reptiles,include,class,Reptilia,
+reptiles,include,order,Testudines,For backbones without class Reptilia
+reptiles,include,order,Squamata,For backbones without class Reptilia
+reptiles,include,order,Crocodylia,For backbones without class Reptilia
+reptiles,include,order,Rhynchocephalia,For backbones without class Reptilia
+amphibians,include,class,Amphibia,
+fish,include,class,Actinopterygii,Class names differ between taxonomic backbones
+fish,include,class,Chondrichthyes,Class names differ between taxonomic backbones
+fish,include,class,Elasmobranchii,Class names differ between taxonomic backbones
+fish,include,class,Holocephali,Class names differ between taxonomic backbones
+fish,include,class,Myxini,Class names differ between taxonomic backbones
+fish,include,class,Petromyzonti,Class names differ between taxonomic backbones
+fish,include,class,Cephalaspidomorphi,Class names differ between taxonomic backbones
+fish,include,class,Sarcopterygii,Class names differ between taxonomic backbones
+invertebrates,include,kingdom,Animalia,
+invertebrates,exclude,phylum,Chordata,
+vegetation,include,kingdom,Plantae,
+migratoryTreeBats,include,species,Lasiurus cinereus,Aeorestes cinereus is a newer name of Lasiurus cinereus
+migratoryTreeBats,include,species,Aeorestes cinereus,Aeorestes cinereus is a newer name of Lasiurus cinereus
+migratoryTreeBats,include,species,Lasiurus borealis,Aeorestes cinereus is a newer name of Lasiurus cinereus
+migratoryTreeBats,include,species,Lasionycteris noctivagans,Aeorestes cinereus is a newer name of Lasiurus cinereus
+grouse,include,genus,Centrocercus,
+grouse,include,genus,Tympanuchus,
+grouse,include,genus,Dendragapus,
+grouse,include,genus,Bonasa,
+grouse,include,genus,Lagopus,
+grouse,include,genus,Falcipennis,
+grouse,include,genus,Canachites,
+grouse,include,genus,Tetrao,
+grouse,include,genus,Lyrurus,
+grouse,include,genus,Tetrastes,
+eagles,include,genus,Haliaeetus,
+eagles,include,genus,Aquila,
+migratoryBigGame,include,species,Odocoileus hemionus,
+migratoryBigGame,include,species,Cervus canadensis,
+migratoryBigGame,include,species,Antilocapra americana,
+migratoryBigGame,include,species,Ovis canadensis,
+migratoryBigGame,include,species,Rangifer tarandus,
+migratoryBigGame,include,species,Alces alces,
+mesoCarnivores,include,species,Canis latrans,
+mesoCarnivores,include,species,Lynx rufus,
+mesoCarnivores,include,species,Procyon lotor,
+mesoCarnivores,include,species,Didelphis virginiana,
+mesoCarnivores,include,species,Taxidea taxus,
+mesoCarnivores,include,genus,Vulpes,
+mesoCarnivores,include,genus,Urocyon,
+mesoCarnivores,include,family,Mephitidae,
+mesoCarnivores,include,family,Procyonidae,
+pollinators,include,order,Lepidoptera,
+pollinators,include,family,Apidae,Bees
+pollinators,include,family,Halictidae,Bees
+pollinators,include,family,Andrenidae,Bees
+pollinators,include,family,Megachilidae,Bees
+pollinators,include,family,Colletidae,Bees
+pollinators,include,family,Melittidae,Bees
+pollinators,include,family,Syrphidae,Hover flies
+whales,include,family,Balaenidae,
+whales,include,family,Balaenopteridae,
+whales,include,family,Eschrichtiidae,
+whales,include,family,Neobalaenidae,
+whales,include,family,Physeteridae,
+whales,include,family,Kogiidae,
+whales,include,family,Ziphiidae,
+whales,include,family,Monodontidae,
+burrowingOwl,include,species,Athene cunicularia,
+desertTortoise,include,species,Gopherus agassizii,
+desertTortoise,include,species,Gopherus morafkai,
