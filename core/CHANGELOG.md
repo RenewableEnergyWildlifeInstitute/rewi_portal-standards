@@ -119,3 +119,12 @@
   `classification-software`. New core rules D42 (review runs are manual and give
   `reviewScope`), D43 (manual runs name the analyst, was AC12) and D44 (manual runs are
   never primary, was part of AC10).
+- **Dataset tags** from REWI's metadata dictionary v2 (docs/tags.md):
+  vocabularies `taxa-groups` (hierarchical through `broader`),
+  `special-interest-taxa`, `technology-types`, `fws-regions`, `continents`,
+  `us-states` (FWS region and continent per state) and the filled
+  `keyword-themes` (hot topics, solar and wind interaction summaries); member
+  taxa of each taxa tag in `taxa-tag-members.csv`, replacing the empty
+  `species-groups` and `species-group-members`. Optional package properties
+  `taxaGroups`, `specialInterestTaxa` and `technologyTypes`; `themes` now has
+  an enum.

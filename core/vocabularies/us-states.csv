@@ -1,0 +1,57 @@
+value,label,definition,status,addedInVersion,replacedBy,uri,fwsRegion,continent,source
+AK,Alaska,"State, district or territory with USPS code AK.",active,1.0.0,,,fwsRegion7,northAmerica,REWI metadata dictionary v2
+AL,Alabama,"State, district or territory with USPS code AL.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+AR,Arkansas,"State, district or territory with USPS code AR.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+AS,American Samoa,"State, district or territory with USPS code AS.",active,1.0.0,,,fwsRegion1,australiaAndPacificIslands,REWI metadata dictionary v2
+AZ,Arizona,"State, district or territory with USPS code AZ.",active,1.0.0,,,fwsRegion2,northAmerica,REWI metadata dictionary v2
+CA,California,"State, district or territory with USPS code CA.",active,1.0.0,,,fwsRegion8,northAmerica,REWI metadata dictionary v2
+CO,Colorado,"State, district or territory with USPS code CO.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+CT,Connecticut,"State, district or territory with USPS code CT.",active,1.0.0,,,fwsRegion5,northAmerica,inferred 2026-12-16 (not in the dictionary)
+DC,District of Columbia,"State, district or territory with USPS code DC.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+DE,Delaware,"State, district or territory with USPS code DE.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+FL,Florida,"State, district or territory with USPS code FL.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+GA,Georgia,"State, district or territory with USPS code GA.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+GU,Guam,"State, district or territory with USPS code GU.",active,1.0.0,,,fwsRegion1,australiaAndPacificIslands,REWI metadata dictionary v2
+HI,Hawaii,"State, district or territory with USPS code HI.",active,1.0.0,,,fwsRegion1,australiaAndPacificIslands,REWI metadata dictionary v2
+IA,Iowa,"State, district or territory with USPS code IA.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+ID,Idaho,"State, district or territory with USPS code ID.",active,1.0.0,,,fwsRegion1,northAmerica,REWI metadata dictionary v2
+IL,Illinois,"State, district or territory with USPS code IL.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+IN,Indiana,"State, district or territory with USPS code IN.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+KS,Kansas,"State, district or territory with USPS code KS.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+KY,Kentucky,"State, district or territory with USPS code KY.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+LA,Louisiana,"State, district or territory with USPS code LA.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+MA,Massachusetts,"State, district or territory with USPS code MA.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+MD,Maryland,"State, district or territory with USPS code MD.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+ME,Maine,"State, district or territory with USPS code ME.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+MI,Michigan,"State, district or territory with USPS code MI.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+MN,Minnesota,"State, district or territory with USPS code MN.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+MO,Missouri,"State, district or territory with USPS code MO.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+MP,Northern Mariana Islands,"State, district or territory with USPS code MP.",active,1.0.0,,,fwsRegion1,australiaAndPacificIslands,REWI metadata dictionary v2
+MS,Mississippi,"State, district or territory with USPS code MS.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+MT,Montana,"State, district or territory with USPS code MT.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+NC,North Carolina,"State, district or territory with USPS code NC.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+ND,North Dakota,"State, district or territory with USPS code ND.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+NE,Nebraska,"State, district or territory with USPS code NE.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+NH,New Hampshire,"State, district or territory with USPS code NH.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+NJ,New Jersey,"State, district or territory with USPS code NJ.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+NM,New Mexico,"State, district or territory with USPS code NM.",active,1.0.0,,,fwsRegion2,northAmerica,REWI metadata dictionary v2
+NV,Nevada,"State, district or territory with USPS code NV.",active,1.0.0,,,fwsRegion8,northAmerica,REWI metadata dictionary v2
+NY,New York,"State, district or territory with USPS code NY.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+OH,Ohio,"State, district or territory with USPS code OH.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+OK,Oklahoma,"State, district or territory with USPS code OK.",active,1.0.0,,,fwsRegion2,northAmerica,REWI metadata dictionary v2
+OR,Oregon,"State, district or territory with USPS code OR.",active,1.0.0,,,fwsRegion1,northAmerica,REWI metadata dictionary v2
+PA,Pennsylvania,"State, district or territory with USPS code PA.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+PR,Puerto Rico,"State, district or territory with USPS code PR.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+RI,Rhode Island,"State, district or territory with USPS code RI.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+SC,South Carolina,"State, district or territory with USPS code SC.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+SD,South Dakota,"State, district or territory with USPS code SD.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+TN,Tennessee,"State, district or territory with USPS code TN.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+TX,Texas,"State, district or territory with USPS code TX.",active,1.0.0,,,fwsRegion2,northAmerica,REWI metadata dictionary v2
+UT,Utah,"State, district or territory with USPS code UT.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2
+VA,Virginia,"State, district or territory with USPS code VA.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+VI,U.S. Virgin Islands,"State, district or territory with USPS code VI.",active,1.0.0,,,fwsRegion4,northAmerica,REWI metadata dictionary v2
+VT,Vermont,"State, district or territory with USPS code VT.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+WA,Washington,"State, district or territory with USPS code WA.",active,1.0.0,,,fwsRegion1,northAmerica,REWI metadata dictionary v2
+WI,Wisconsin,"State, district or territory with USPS code WI.",active,1.0.0,,,fwsRegion3,northAmerica,REWI metadata dictionary v2
+WV,West Virginia,"State, district or territory with USPS code WV.",active,1.0.0,,,fwsRegion5,northAmerica,REWI metadata dictionary v2
+WY,Wyoming,"State, district or territory with USPS code WY.",active,1.0.0,,,fwsRegion6,northAmerica,REWI metadata dictionary v2

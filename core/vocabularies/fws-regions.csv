@@ -1,0 +1,9 @@
+value,label,definition,status,addedInVersion,replacedBy,uri,source
+fwsRegion1,U.S. - Pacific Region (USFWS Region 1),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion2,U.S. - Southwest (USFWS Region 2),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion3,U.S. - Great Lakes-Big Rivers (USFWS Region 3),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion4,U.S. - Southeast (USFWS Region 4),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion5,U.S. - Northeast (USFWS Region 5),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion6,U.S. - Mountain-Prairie (USFWS Region 6),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion7,U.S. - Alaska (USFWS Region 7),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2
+fwsRegion8,U.S. - California & Nevada (USFWS Region 8),US Fish and Wildlife Service unified region; its states are in us-states.csv.,active,1.0.0,,,REWI metadata dictionary v2

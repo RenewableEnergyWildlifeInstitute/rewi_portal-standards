@@ -246,7 +246,7 @@ A new core vocabulary `acoustic-taxon-codes.csv` maps the bat 6-letter codes
 (Kaleidoscope), 4-letter codes (NABat, SonoBat), couplets and frequency groups,
 and the bird 4-letter alpha codes, to
 `scientificName`, with members listed for couplets and frequency groups, the same
-way `species-groups.csv` / `species-group-members.csv` do. An importer uses it
+way `taxa-groups.csv` / `taxa-tag-members.csv` do. An importer uses it
 to fill `scientificName` and `labelType` from `taxonLabel`. BirdNET and most
 frog and invertebrate classifiers already write scientific names, so they need no
 code lookup.

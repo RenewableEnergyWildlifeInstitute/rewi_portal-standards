@@ -6,8 +6,6 @@ Other differences from the build plan are listed in
 
 | Topic | What is open | Where |
 | --- | --- | --- |
-| themes | The keyword-theme list. Until it exists, `keyword-themes.csv` has headers only and `themes` has no enum. | `core/vocabularies/keyword-themes.csv` |
-| species-groups | Species groups and their members; SKOS output for them. | `core/vocabularies/species-group*.csv` |
 | sensitive-taxa | The list of taxa whose exact sampling locations must not be published. REWI scientists maintain it; until it has rows, nothing is coarsened for being sensitive. One row per taxon: `scientificName`, `taxonRank` (`species`, `subspecies` or `genus`; a genus covers every species in it), `reason`, `status` (`active` or `deprecated`), `addedInVersion`. | `core/vocabularies/sensitive-taxa.csv` |
 | behaviors | The behaviors list is a starter list; confirm it. | `core/vocabularies/behaviors.csv` |
 | release-hosting | Publish releases at `BASE_URL` (GitHub Pages or other); `release.yml`; `build_site.py`; dry-run release. `BASE_URL` is an identifier until then. | `config.yaml` |
@@ -38,3 +36,6 @@ Other differences from the build plan are listed in
 | camera-export | An exporter from REWI Camera Trap to Camtrap DP 1.0.2 (the final answer only, rule CT14), following the crosswalk. The importer is done: `scripts/importers/camtrap_dp.py`. | `scripts/importers/`, `docs/crosswalks/camtrap-dp.md` |
 | shared-identification-reviews | `classification_runs` moved to core (2026-12-15) with rules D42–D44. The review fields of `identifications` (`reviewOfIdentificationID`, `reviewOutcome`, scores) and rules AC07–AC14 / CT09–CT14 are still per profile, because identifications point at recordings in one and at media or events in the other. A core review definition could share them. | `profiles/rewi-*/table-schemas/identifications-table-schema.json` |
 | camera-docs | REWI Camera Trap user guide and data-entry workbook guide. | `profiles/rewi-camera-trap/docs/` |
+| tag-review | Review the dataset tags built from the metadata dictionary v2 (docs/tags.md): the member taxa of each taxa group and special interest tag (`taxa-tag-members.csv`, especially Migratory Big Game, Meso-carnivores, Pollinators, Aquatic Mammals and Fish); the inferred parents `animals`, `vertebrates` and `mammals`; the Hot Topics definitions (the dictionary has none); Connecticut in FWS Region 5. | `core/vocabularies/` |
+| tag-skos | SKOS (Turtle) output of `taxa-groups` and `special-interest-taxa`, generated from the CSVs. | `scripts/` |
+| portal-tags | The portal derives the tags of docs/tags.md from each dataset's data, shows them as facets (taxa groups as a tree), and offers the package properties `taxaGroups`, `specialInterestTaxa`, `technologyTypes` and `themes` on the form. | `rewi-data-portal` |

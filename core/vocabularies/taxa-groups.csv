@@ -1,0 +1,15 @@
+value,label,definition,status,addedInVersion,replacedBy,uri,broader,source
+animals,Animals,All animals (kingdom Animalia).,active,1.0.0,,,,inferred 2026-12-16 (not in the dictionary)
+vertebrates,Vertebrates,Animals with a backbone (phylum Chordata).,active,1.0.0,,,animals,inferred 2026-12-16 (not in the dictionary)
+birds,Birds,Birds (class Aves).,active,1.0.0,,,vertebrates,REWI metadata dictionary v2
+mammals,Mammals,Mammals (class Mammalia).,active,1.0.0,,,vertebrates,inferred 2026-12-16 (not in the dictionary)
+terrestrialMammals,Terrestrial Mammals,Mammals other than bats and aquatic mammals.,active,1.0.0,,,mammals,REWI metadata dictionary v2
+aquaticMammals,Aquatic Mammals,"Marine mammals: whales, dolphins and porpoises, manatees, seals, sea lions and walrus, sea otter and polar bear (as in the US Marine Mammal Protection Act).",active,1.0.0,,,mammals,REWI metadata dictionary v2
+bats,Bats,Bats (order Chiroptera).,active,1.0.0,,,mammals,REWI metadata dictionary v2
+reptiles,Reptiles,"Turtles and tortoises, lizards, snakes and crocodilians.",active,1.0.0,,,vertebrates,REWI metadata dictionary v2
+amphibians,Amphibians,"Frogs and toads, salamanders and caecilians (class Amphibia).",active,1.0.0,,,vertebrates,REWI metadata dictionary v2
+fish,Fish,"Ray-finned, cartilaginous and lobe-finned fishes, hagfish and lampreys.",active,1.0.0,,,vertebrates,REWI metadata dictionary v2
+invertebrates,Invertebrates,Animals without a backbone: every animal outside phylum Chordata.,active,1.0.0,,,animals,REWI metadata dictionary v2
+vegetation,Vegetation,Plants (kingdom Plantae).,active,1.0.0,,,,REWI metadata dictionary v2
+soilsAndBiocrust,Soils & Biocrust,"Soils and biological soil crusts (cyanobacteria, lichens, mosses). No taxa are listed: tag datasets by hand.",active,1.0.0,,,,REWI metadata dictionary v2
+microclimates,Microclimates,"Microclimate conditions (temperature, humidity, light) studied for their effect on wildlife or plants. Not taxa: tag datasets by hand.",active,1.0.0,,,,REWI metadata dictionary v2

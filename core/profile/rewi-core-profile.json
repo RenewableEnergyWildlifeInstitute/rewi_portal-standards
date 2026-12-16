@@ -100,6 +100,15 @@
         "themes": {
           "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/themes"
         },
+        "taxaGroups": {
+          "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/taxaGroups"
+        },
+        "specialInterestTaxa": {
+          "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/specialInterestTaxa"
+        },
+        "technologyTypes": {
+          "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/technologyTypes"
+        },
         "relatedIdentifiers": {
           "type": "array",
           "items": {

@@ -300,8 +300,10 @@ def check_urls():
 # -- 5 ------------------------------------------------------------------------
 
 VOCAB_COLUMNS = ['value', 'label', 'definition', 'status', 'addedInVersion', 'replacedBy', 'uri']
-SPECIAL_VOCABS = {'species-groups': ['conceptID', 'prefLabel', 'broader', 'definition'],
-                  'species-group-members': ['conceptID', 'taxonRank', 'scientificName'],
+SPECIAL_VOCABS = {# Which taxa each taxa-groups or special-interest-taxa tag covers
+                  # (docs/tags.md).
+                  'taxa-tag-members': ['tag', 'relation', 'taxonRank', 'scientificName',
+                                       'comments'],
                   # Taxa whose exact locations must not be published; a
                   # portal coarsens study areas that name one.
                   'sensitive-taxa': ['scientificName', 'taxonRank', 'reason', 'status',
@@ -309,6 +311,62 @@ SPECIAL_VOCABS = {'species-groups': ['conceptID', 'prefLabel', 'broader', 'defin
                   # Units fixed by a field name or name suffix (step 3 lint).
                   'unit-suffixes': ['kind', 'match', 'unit', 'ucum', 'definition', 'status',
                                     'addedInVersion']}
+
+
+def _vocab_rows(name):
+    with open(os.path.join(paths.VOCABULARIES, name + '.csv'), encoding='utf-8',
+              newline='') as fh:
+        return list(csv.DictReader(fh))
+
+
+def _check_tag_vocabularies():
+    """The tag vocabularies of docs/tags.md agree with each other."""
+    groups = {r['value']: r['broader'] for r in _vocab_rows('taxa-groups')}
+    for value, broader in groups.items():
+        if broader and broader not in groups:
+            fail('taxa-groups: {} has broader {!r}, not a taxa group'.format(value, broader))
+        seen, node = set(), value
+        while node and node not in seen:
+            seen.add(node)
+            node = groups.get(node)
+        if node:
+            fail('taxa-groups: {} is in a broader cycle'.format(value))
+    special = {r['value'] for r in _vocab_rows('special-interest-taxa')}
+    if set(groups) & special:
+        fail('taxa-groups and special-interest-taxa share values {}'.format(
+            sorted(set(groups) & special)))
+    tags = set(groups) | special
+    ranks = {r['value'] for r in _vocab_rows('taxon-ranks')} | {'tag'}
+    covered = set()
+    for row in _vocab_rows('taxa-tag-members'):
+        where = 'taxa-tag-members: {} {} {}'.format(row['tag'], row['relation'],
+                                                     row['scientificName'])
+        if row['tag'] not in tags:
+            fail('{}: {!r} is not a taxa-groups or special-interest-taxa value'.format(
+                where, row['tag']))
+        if row['relation'] not in ('include', 'exclude'):
+            fail('{}: relation must be include or exclude'.format(where))
+        if row['taxonRank'] not in ranks:
+            fail('{}: taxonRank {!r} is not a taxon rank or "tag"'.format(where, row['taxonRank']))
+        if row['taxonRank'] == 'tag' and row['scientificName'] not in tags:
+            fail('{}: names no tag'.format(where))
+        if row['relation'] == 'include':
+            covered.add(row['tag'])
+    for tag in sorted(tags - covered):
+        if tag not in ('soilsAndBiocrust', 'microclimates'):   # tagged by hand only
+            fail('taxa-tag-members: {} has no include row'.format(tag))
+    regions = {r['value'] for r in _vocab_rows('fws-regions')}
+    continents = {r['value'] for r in _vocab_rows('continents')}
+    for row in _vocab_rows('us-states'):
+        if row['fwsRegion'] not in regions:
+            fail('us-states: {} fwsRegion {!r} unknown'.format(row['value'], row['fwsRegion']))
+        if row['continent'] not in continents:
+            fail('us-states: {} continent {!r} unknown'.format(row['value'], row['continent']))
+    site_types = {r['value'] for r in _vocab_rows('site-types')}
+    for row in _vocab_rows('technology-types'):
+        if row['fromSiteType'] and row['fromSiteType'] not in site_types:
+            fail('technology-types: {} fromSiteType {!r} unknown'.format(
+                row['value'], row['fromSiteType']))
 
 
 def check_vocabularies():
@@ -331,6 +389,7 @@ def check_vocabularies():
         for row in rows:
             if row['status'] not in ('active', 'deprecated'):
                 fail('{}: {} has status {!r}'.format(rel(path), row['value'], row['status']))
+    _check_tag_vocabularies()
     released = os.path.join(paths.ROOT, 'released.yaml')
     if os.path.isfile(released):  # written by the release workflow (TODO(release-hosting))
         with open(released, encoding='utf-8') as fh:

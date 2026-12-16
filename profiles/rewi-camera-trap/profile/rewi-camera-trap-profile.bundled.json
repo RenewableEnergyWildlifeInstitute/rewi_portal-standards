@@ -604,6 +604,15 @@
             "themes": {
               "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/themes"
             },
+            "taxaGroups": {
+              "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/taxaGroups"
+            },
+            "specialInterestTaxa": {
+              "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/specialInterestTaxa"
+            },
+            "technologyTypes": {
+              "$ref": "https://standards.rewi.org/core/1.0.0/rewi-definitions.json#/definitions/technologyTypes"
+            },
             "relatedIdentifiers": {
               "type": "array",
               "items": {
@@ -1032,8 +1041,91 @@
           "type": "array",
           "items": {
             "type": "string",
-            "rewi:vocabulary": "keyword-themes"
+            "rewi:vocabulary": "keyword-themes",
+            "enum": [
+              "populationLevelInteractions",
+              "communityLevelInteractions",
+              "ecosystemLevelInteractions",
+              "mitigationAndOnSiteManagement",
+              "humanThreatContext",
+              "collisions",
+              "habitatImpacts",
+              "siting",
+              "minimization",
+              "conservationOffsets",
+              "curtailment",
+              "ecovoltaics",
+              "fatality",
+              "vegetationEstablishmentAndManagement",
+              "fencing",
+              "biodiversity",
+              "lakeEffect",
+              "environmentalContaminants"
+            ]
           }
+        },
+        "taxaGroups": {
+          "type": "array",
+          "description": "Taxa groups the dataset covers beyond those derived from its taxa (docs/tags.md), e.g. \"soilsAndBiocrust\".",
+          "items": {
+            "type": "string",
+            "rewi:vocabulary": "taxa-groups",
+            "enum": [
+              "animals",
+              "vertebrates",
+              "birds",
+              "mammals",
+              "terrestrialMammals",
+              "aquaticMammals",
+              "bats",
+              "reptiles",
+              "amphibians",
+              "fish",
+              "invertebrates",
+              "vegetation",
+              "soilsAndBiocrust",
+              "microclimates"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "specialInterestTaxa": {
+          "type": "array",
+          "description": "Special interest taxa the dataset covers beyond those derived from its taxa (docs/tags.md).",
+          "items": {
+            "type": "string",
+            "rewi:vocabulary": "special-interest-taxa",
+            "enum": [
+              "migratoryTreeBats",
+              "grouse",
+              "eagles",
+              "migratoryBigGame",
+              "mesoCarnivores",
+              "pollinators",
+              "whales",
+              "burrowingOwl",
+              "desertTortoise"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "technologyTypes": {
+          "type": "array",
+          "description": "The energy technologies studied, when not the default for the sites' siteType: e.g. \"cspSolar\" for a concentrated solar site, \"offshoreWind\" or \"battery\" (docs/tags.md).",
+          "items": {
+            "type": "string",
+            "rewi:vocabulary": "technology-types",
+            "enum": [
+              "landBasedWind",
+              "offshoreWind",
+              "pvSolar",
+              "cspSolar",
+              "geothermal",
+              "battery",
+              "transmission"
+            ]
+          },
+          "uniqueItems": true
         }
       }
     },
